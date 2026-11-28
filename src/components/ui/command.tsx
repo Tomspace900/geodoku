@@ -1,26 +1,18 @@
 "use client";
 
 import * as React from "react";
-// Parties nommées, jamais l'objet `Command` de cmdk : il porte aussi
-// `Command.Dialog`, qui ferait entrer Radix Dialog dans le bundle (#183).
-import {
-  CommandEmpty as CommandEmptyPrimitive,
-  CommandGroup as CommandGroupPrimitive,
-  CommandInput as CommandInputPrimitive,
-  CommandItem as CommandItemPrimitive,
-  CommandList as CommandListPrimitive,
-  CommandRoot as CommandRootPrimitive,
-  CommandSeparator as CommandSeparatorPrimitive,
-} from "cmdk";
+import { type DialogProps } from "@radix-ui/react-dialog";
+import { Command as CommandPrimitive } from "cmdk";
 import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const Command = React.forwardRef<
-  React.ElementRef<typeof CommandRootPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandRootPrimitive>
+  React.ElementRef<typeof CommandPrimitive>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive>
 >(({ className, ...props }, ref) => (
-  <CommandRootPrimitive
+  <CommandPrimitive
     ref={ref}
     className={cn(
       "flex h-full w-full flex-col overflow-hidden rounded-md bg-transparent text-on-surface",
@@ -29,18 +21,37 @@ const Command = React.forwardRef<
     {...props}
   />
 ));
-Command.displayName = CommandRootPrimitive.displayName;
+Command.displayName = CommandPrimitive.displayName;
+
+const CommandDialog = ({
+  children,
+  closeLabel,
+  ...props
+}: DialogProps & { closeLabel: string }) => {
+  return (
+    <Dialog {...props}>
+      <DialogContent
+        closeLabel={closeLabel}
+        className="overflow-hidden p-0 shadow-editorial"
+      >
+        <Command className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-on-surface-variant [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
+          {children}
+        </Command>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 const CommandInput = React.forwardRef<
-  React.ElementRef<typeof CommandInputPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandInputPrimitive>
+  React.ElementRef<typeof CommandPrimitive.Input>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({ className, ...props }, ref) => (
   <div
     className="flex items-center border-b border-outline-variant/40 px-3"
     cmdk-input-wrapper=""
   >
     <Search className="mr-2 h-4 w-4 shrink-0 text-on-surface-variant" />
-    <CommandInputPrimitive
+    <CommandPrimitive.Input
       ref={ref}
       className={cn(
         "flex h-11 w-full rounded-md bg-transparent py-3 text-base outline-none placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
@@ -51,39 +62,39 @@ const CommandInput = React.forwardRef<
   </div>
 ));
 
-CommandInput.displayName = CommandInputPrimitive.displayName;
+CommandInput.displayName = CommandPrimitive.Input.displayName;
 
 const CommandList = React.forwardRef<
-  React.ElementRef<typeof CommandListPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandListPrimitive>
+  React.ElementRef<typeof CommandPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
 >(({ className, ...props }, ref) => (
-  <CommandListPrimitive
+  <CommandPrimitive.List
     ref={ref}
     className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
     {...props}
   />
 ));
 
-CommandList.displayName = CommandListPrimitive.displayName;
+CommandList.displayName = CommandPrimitive.List.displayName;
 
 const CommandEmpty = React.forwardRef<
-  React.ElementRef<typeof CommandEmptyPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandEmptyPrimitive>
+  React.ElementRef<typeof CommandPrimitive.Empty>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
 >((props, ref) => (
-  <CommandEmptyPrimitive
+  <CommandPrimitive.Empty
     ref={ref}
     className="py-6 text-center text-sm"
     {...props}
   />
 ));
 
-CommandEmpty.displayName = CommandEmptyPrimitive.displayName;
+CommandEmpty.displayName = CommandPrimitive.Empty.displayName;
 
 const CommandGroup = React.forwardRef<
-  React.ElementRef<typeof CommandGroupPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandGroupPrimitive>
+  React.ElementRef<typeof CommandPrimitive.Group>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
 >(({ className, ...props }, ref) => (
-  <CommandGroupPrimitive
+  <CommandPrimitive.Group
     ref={ref}
     className={cn(
       "overflow-hidden p-1 text-on-surface [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-on-surface-variant",
@@ -93,25 +104,25 @@ const CommandGroup = React.forwardRef<
   />
 ));
 
-CommandGroup.displayName = CommandGroupPrimitive.displayName;
+CommandGroup.displayName = CommandPrimitive.Group.displayName;
 
 const CommandSeparator = React.forwardRef<
-  React.ElementRef<typeof CommandSeparatorPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandSeparatorPrimitive>
+  React.ElementRef<typeof CommandPrimitive.Separator>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator>
 >(({ className, ...props }, ref) => (
-  <CommandSeparatorPrimitive
+  <CommandPrimitive.Separator
     ref={ref}
     className={cn("-mx-1 h-px bg-outline-variant/15", className)}
     {...props}
   />
 ));
-CommandSeparator.displayName = CommandSeparatorPrimitive.displayName;
+CommandSeparator.displayName = CommandPrimitive.Separator.displayName;
 
 const CommandItem = React.forwardRef<
-  React.ElementRef<typeof CommandItemPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandItemPrimitive>
+  React.ElementRef<typeof CommandPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item>
 >(({ className, ...props }, ref) => (
-  <CommandItemPrimitive
+  <CommandPrimitive.Item
     ref={ref}
     className={cn(
       "relative flex cursor-default gap-2 select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-surface-highest data-[selected=true]:text-on-surface data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -121,7 +132,7 @@ const CommandItem = React.forwardRef<
   />
 ));
 
-CommandItem.displayName = CommandItemPrimitive.displayName;
+CommandItem.displayName = CommandPrimitive.Item.displayName;
 
 const CommandShortcut = ({
   className,
@@ -141,6 +152,7 @@ CommandShortcut.displayName = "CommandShortcut";
 
 export {
   Command,
+  CommandDialog,
   CommandInput,
   CommandList,
   CommandEmpty,
