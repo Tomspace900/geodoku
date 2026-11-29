@@ -7,7 +7,6 @@ import {
   stripLocale,
 } from "@/i18n/localePath";
 import type { Locale, TKey } from "@/i18n/types";
-import { manifestPath } from "./webManifest";
 
 export const SITE_ORIGIN = "https://www.geodoku.app";
 
@@ -53,8 +52,6 @@ export type PageMeta = Readonly<{
   ogLocaleAlternate: string;
   imageAlt: string;
   alternates: readonly PageAlternate[];
-  /** Manifest de l'app installable dans la langue de la page (#167). */
-  manifest: string;
   /** Données structurées schema.org (JSON-LD), sur l'accueil seulement. */
   structuredData: Readonly<Record<string, unknown>> | null;
 }>;
@@ -154,7 +151,6 @@ export function pageMeta(pathname: string): PageMeta {
       ...LOCALES.map((l) => ({ hreflang: l, href: urls[l] })),
       { hreflang: "x-default", href: absoluteUrl(page) },
     ],
-    manifest: manifestPath(locale),
     structuredData:
       page === "/" ? homeStructuredData(locale, urls[locale]) : null,
   };

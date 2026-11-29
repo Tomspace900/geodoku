@@ -111,10 +111,6 @@ export function applyPageHead(html: string, meta: PageMeta): string {
       `<meta property="og:image:alt" ${content(meta.imageAlt)} />`,
     ],
     [
-      /<link\s+rel="manifest"\s+href="[^"]*"[^>]*\/>/,
-      `<link rel="manifest" href="${escapeAttribute(meta.manifest)}" crossorigin="use-credentials" />`,
-    ],
-    [
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
       `<link rel="canonical" href="${escapeAttribute(meta.canonical)}" />\n    ${alternates}`,
     ],

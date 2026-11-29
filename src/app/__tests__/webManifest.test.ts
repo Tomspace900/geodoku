@@ -1,42 +1,42 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "@/i18n/localePath";
-import { manifestPath } from "../webManifest";
 
-const PUBLIC_DIR = join(import.meta.dirname, "../../../public");
+const ROOT = join(import.meta.dirname, "../../..");
 
 type Manifest = {
   id: string;
-  lang: string;
+  lang?: string;
   start_url: string;
   icons: { purpose: string }[];
 };
 
-function readManifest(locale: (typeof LOCALES)[number]): Manifest {
-  return JSON.parse(
-    readFileSync(join(PUBLIC_DIR, manifestPath(locale)), "utf8"),
-  ) as Manifest;
-}
+const manifest = JSON.parse(
+  readFileSync(join(ROOT, "public/site.webmanifest"), "utf8"),
+) as Manifest;
 
-describe("manifests de l'app installable (#167)", () => {
-  it.each(LOCALES)("%s : langue du manifest", (locale) => {
-    expect(readManifest(locale).lang).toBe(locale);
+describe("manifest de l'app installable (#167)", () => {
+  it("garde l'id d'avant : les installations existantes restent la même app", () => {
+    expect(manifest.id).toBe("/");
   });
 
-  it.each(LOCALES)("%s : s'ouvre sur l'accueil de sa langue", (locale) => {
-    expect(readManifest(locale).start_url).toBe(`/${locale}`);
+  it("s'ouvre sur la racine, que le middleware envoie vers la langue du joueur", () => {
+    expect(manifest.start_url).toBe("/");
   });
 
-  it.each(LOCALES)("%s : icône maskable pour Android", (locale) => {
-    expect(
-      readManifest(locale).icons.some((icon) => icon.purpose === "maskable"),
-    ).toBe(true);
+  it("n'a pas de langue : aucune langue n'est celle par défaut", () => {
+    expect(manifest.lang).toBeUndefined();
   });
 
-  it("même id dans toutes les langues : une seule app installée", () => {
-    expect(new Set(LOCALES.map((locale) => readManifest(locale).id))).toEqual(
-      new Set(["/"]),
+  it("a une icône maskable pour Android", () => {
+    expect(manifest.icons.some((icon) => icon.purpose === "maskable")).toBe(
+      true,
+    );
+  });
+
+  it("est celui que pose le gabarit HTML", () => {
+    expect(readFileSync(join(ROOT, "index.html"), "utf8")).toContain(
+      'href="/site.webmanifest"',
     );
   });
 });

@@ -1,11 +1,8 @@
 {
   "id": "/",
-  "name": "Geodoku, the daily geography grid",
+  "name": "Geodoku",
   "short_name": "Geodoku",
-  "description": "Free daily geography puzzle. Every day, a 3×3 grid: find countries that match both their row and their column.",
-  "lang": "en",
-  "dir": "ltr",
-  "start_url": "/en",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

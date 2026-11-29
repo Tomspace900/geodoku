@@ -8,7 +8,6 @@ import {
 } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { analytics } from "@/app/analytics";
-import { syncManifestLink } from "@/app/webManifest";
 import { translate } from "./index";
 import { readStoredLocale, storeLocale } from "./localeCookie";
 import { FALLBACK_LOCALE, localeFromPath, localizePath } from "./localePath";
@@ -65,7 +64,6 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    syncManifestLink(locale);
     // Porte la langue active sur tous les events PostHog (super-property) :
     // permet de connaître la répartition FR/EN de l'audience, pas seulement
     // les bascules de langue (event locale_changed).
