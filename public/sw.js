@@ -23,9 +23,9 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       // Android affiche toujours une grande icône à droite : sans `icon`,
       // Chrome en tire une lettre de l'adresse (« W » de www) sur fond gris.
-      // Le logo vaut mieux, même en double de l'icône de l'app à gauche.
-      // iOS l'ignore et prend l'icône de l'app.
-      icon: "/icon-192.png",
+      // Le logo dans un rond (le carré faisait gros), même en double de
+      // l'icône de l'app à gauche. iOS l'ignore et prend l'icône de l'app.
+      icon: "/notification-icon.png",
       // Petite icône de la barre d'état d'Android : une silhouette (seule la
       // transparence compte), sinon un carré plein.
       badge: "/notification-badge.png",
