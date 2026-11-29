@@ -2,11 +2,9 @@ import {
   Check,
   EllipsisVertical,
   ExternalLink,
-  Info,
   Share,
   SquarePlus,
 } from "lucide-react";
-import { Notice } from "@/components/Notice";
 import { SheetDrawer } from "@/components/SheetDrawer";
 import {
   type IconRule,
@@ -62,14 +60,7 @@ const STEPS: Record<DrawerGuide, readonly IconRule[]> = {
   ],
 };
 
-/**
- * Marche à suivre pour ajouter Geodoku à l'écran d'accueil (#167). Sur iOS,
- * l'app installée a son propre stockage, séparé de celui du navigateur : elle
- * démarre sans les parties de l'appareil, d'où l'encart, qui renvoie au compte.
- * Un seul texte, connecté ou non : lire le compte ici (`useAccount`) tirait
- * son contexte dans le graphe du pied de page et coûtait ~3 KiB au chargement
- * initial, par un découpage de chunks.
- */
+/** Marche à suivre pour ajouter Geodoku à l'écran d'accueil (#167). */
 export function InstallAppDrawer({
   guide,
   open,
@@ -89,13 +80,8 @@ export function InstallAppDrawer({
       subtitle={t("install.subtitle")}
       closeLabel={t("ui.closeDialog")}
     >
-      <div className="flex flex-col gap-5 pt-2">
+      <div className="pt-2">
         <IconRuleList rules={STEPS[guide]} />
-        {guide === "ios" && (
-          <Notice tone="neutral" icon={<Info aria-hidden />}>
-            {t("install.iosStorage")}
-          </Notice>
-        )}
       </div>
     </SheetDrawer>
   );

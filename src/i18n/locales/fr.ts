@@ -534,17 +534,14 @@ export const fr = {
     resultEntry: "Ajouter Geodoku à ton écran d'accueil",
     title: "Installer Geodoku",
     subtitle: "Une icône sur ton écran d'accueil, la grille du jour en un tap.",
-    iosShareTitle: "Touche Partager",
-    iosShareBody:
-      "En bas de l'écran dans Safari, parfois derrière «\u00A0•••\u00A0». Dans la barre d'adresse dans Chrome.",
+    iosShareTitle: "Ouvre le menu Partager",
+    iosShareBody: "Derrière l'icône «\u00A0≡\u00A0» ou «\u00A0⋮\u00A0».",
     iosAddTitle: "Choisis «\u00A0Sur l'écran d'accueil\u00A0»",
-    iosAddBody: "Fais défiler la liste des actions si tu ne le vois pas.",
-    iosConfirmTitle: "Touche «\u00A0Ajouter\u00A0»",
+    iosAddBody: "Il faut parfois faire défiler le menu.",
+    iosConfirmTitle: "Confirme",
     confirmBody: "Geodoku s'ouvre ensuite depuis son icône, comme une app.",
-    iosStorage:
-      "L'app installée démarre sans les parties de ce navigateur. Avec un compte («\u00A0Mes stats\u00A0»), connecte-toi dans l'app pour les retrouver.",
     androidMenuTitle: "Ouvre le menu du navigateur",
-    androidMenuBody: "L'icône «\u00A0⋮\u00A0» en haut à droite dans Chrome.",
+    androidMenuBody: "Souvent l'icône «\u00A0⋮\u00A0».",
     androidInstallTitle: "Choisis «\u00A0Installer l'application\u00A0»",
     androidInstallBody:
       "Ou «\u00A0Ajouter à l'écran d'accueil\u00A0», selon le navigateur.",
