@@ -1,0 +1,94 @@
+import { useSyncExternalStore } from "react";
+import { analytics } from "@/app/analytics";
+import {
+  type DisplayMode,
+  displayModeOf,
+  type InstallGuide,
+  installGuide,
+} from "../logic/installGuide";
+
+/** Invite d'installation de Chromium : pas encore dans les types du DOM. */
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
+
+export type InstallPromptOutcome = "accepted" | "dismissed" | "unavailable";
+
+// Gardée au niveau du module : Chromium la donne une fois, souvent avant le
+// montage de React, et elle ne sert qu'une fois.
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
+const listeners = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((listener) => {
+    listener();
+  });
+}
+
+function currentDisplayMode(): DisplayMode {
+  return displayModeOf({
+    standaloneMedia:
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(display-mode: standalone)").matches,
+    iosStandalone:
+      (navigator as Navigator & { standalone?: boolean }).standalone === true,
+  });
+}
+
+/**
+ * Appelée une fois au démarrage (`main.tsx`), avant PostHog :
+ * - `display_mode` part avec tous les events, la seule mesure de l'installation
+ *   sur iOS, qui ne signale rien ;
+ * - l'invite de Chromium est gardée pour le bouton « Installer l'app ». Pas de
+ *   `preventDefault` : la petite barre d'installation de Chrome reste un chemin
+ *   d'installation de plus ;
+ * - `app_installed` à l'installation, Chromium seulement.
+ */
+export function watchInstallEvents() {
+  analytics.register({ display_mode: currentDisplayMode() });
+  window.addEventListener("beforeinstallprompt", (event) => {
+    deferredPrompt = event as BeforeInstallPromptEvent;
+    notify();
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    notify();
+    analytics.capture("app_installed");
+  });
+}
+
+/** Déclenche l'invite native d'Android, si Chromium l'a donnée. */
+export async function promptInstall(): Promise<InstallPromptOutcome> {
+  const prompt = deferredPrompt;
+  if (!prompt) return "unavailable";
+  deferredPrompt = null;
+  notify();
+  try {
+    await prompt.prompt();
+    return (await prompt.userChoice).outcome;
+  } catch {
+    return "unavailable";
+  }
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function snapshot(): InstallGuide | null {
+  return installGuide({
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+    displayMode: currentDisplayMode(),
+    nativePromptReady: deferredPrompt !== null,
+  });
+}
+
+/** Marche à suivre pour installer l'app ici, `null` s'il n'y a rien à proposer. */
+export function useInstallGuide(): InstallGuide | null {
+  return useSyncExternalStore(subscribe, snapshot, () => null);
+}

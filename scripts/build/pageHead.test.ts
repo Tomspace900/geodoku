@@ -56,6 +56,12 @@ describe("applyPageHead", () => {
     );
   });
 
+  it("pointe le manifest de la langue de la page", () => {
+    expect(applyPageHead(template, pageMeta("/en/about"))).toContain(
+      '<link rel="manifest" href="/manifest-en.webmanifest" />',
+    );
+  });
+
   it("échoue si une balise attendue manque au gabarit", () => {
     expect(() =>
       applyPageHead(

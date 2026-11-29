@@ -283,7 +283,8 @@ export const en = {
     faqBlockedA:
       "It gets blocked: every country that fits is already placed elsewhere. The game ends when you run out of lives or when no cell can be filled anymore.",
     faqAppQ: "Do I need to install an app?",
-    faqAppA: "No. Geodoku runs in your browser, on phone or computer.",
+    faqAppA:
+      'No. Geodoku runs in your browser, on phone or computer. On a phone, you can also add it to your home screen and open it like an app ("Get the app", at the bottom of the page).',
     faqSourcesQ: "Where do the answers come from?",
     faqSourcesA:
       "From dated public sources such as REST Countries, the CIA World Factbook, the World Bank, the FAO and Wikidata. During a game, tap a constraint to see its own.",
@@ -515,6 +516,29 @@ export const en = {
     deleteCodeSubtitle: "Deletion code",
     deleteFailed: "The deletion didn't go through. Try again.",
     genericError: "That didn't work. Try again in a moment.",
+  },
+  install: {
+    footerEntry: "Get the app",
+    resultEntry: "Add Geodoku to your home screen",
+    title: "Install Geodoku",
+    subtitle: "An icon on your home screen, today's grid in one tap.",
+    iosShareTitle: "Tap Share",
+    iosShareBody:
+      'At the bottom of the screen in Safari, sometimes behind "•••". In the address bar in Chrome.',
+    iosAddTitle: 'Choose "Add to Home Screen"',
+    iosAddBody: "Scroll the list of actions if you don't see it.",
+    iosConfirmTitle: 'Tap "Add"',
+    confirmBody: "Geodoku then opens from its icon, like an app.",
+    iosStorage:
+      'The installed app starts without the games played in this browser. With an account ("My stats"), sign in within the app to get them back.',
+    androidMenuTitle: "Open the browser menu",
+    androidMenuBody: 'The "⋮" icon at the top right in Chrome.',
+    androidInstallTitle: 'Choose "Install app"',
+    androidInstallBody: 'Or "Add to Home screen", depending on the browser.',
+    androidConfirmTitle: "Confirm",
+    inAppTitle: "Open this page in your browser first",
+    inAppBody:
+      'The browser built into this app can\'t install Geodoku. Open its "•••" menu, choose "Open in browser", then come back here.',
   },
   report: {
     entryLink: "Report a mistake",

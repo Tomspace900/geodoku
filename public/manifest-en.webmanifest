@@ -1,9 +1,11 @@
 {
-  "name": "Geodoku, le sudoku de géographie quotidien",
+  "id": "/",
+  "name": "Geodoku, the daily geography grid",
   "short_name": "Geodoku",
-  "description": "Sudoku de géographie gratuit. Chaque jour, une grille 3×3 : trouve les pays qui valident leur ligne et leur colonne.",
-  "lang": "fr",
-  "start_url": "/",
+  "description": "Free daily geography puzzle. Every day, a 3×3 grid: find countries that match both their row and their column.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/en",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -22,6 +24,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

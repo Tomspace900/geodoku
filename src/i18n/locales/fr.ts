@@ -293,7 +293,7 @@ export const fr = {
       "Elle se bloque\u00A0: tous ses pays possibles sont déjà placés ailleurs. La partie s'arrête quand tes vies tombent à zéro ou qu'aucune case ne peut plus être remplie.",
     faqAppQ: "Faut-il installer une application\u00A0?",
     faqAppA:
-      "Non. Geodoku se joue dans le navigateur, sur téléphone comme sur ordinateur.",
+      "Non. Geodoku se joue dans le navigateur, sur téléphone comme sur ordinateur. Sur téléphone, tu peux aussi l'ajouter à ton écran d'accueil pour l'ouvrir comme une app («\u00A0Installer l'app\u00A0», en bas de page).",
     faqSourcesQ: "D'où viennent les réponses\u00A0?",
     faqSourcesA:
       "De sources publiques datées, comme REST Countries, le CIA World Factbook, la Banque mondiale, la FAO ou Wikidata. Pendant la partie, touche une contrainte pour voir les siennes.",
@@ -528,6 +528,30 @@ export const fr = {
     deleteCodeSubtitle: "Code de suppression",
     deleteFailed: "La suppression n'a pas abouti. Réessaie.",
     genericError: "Ça n'a pas marché. Réessaie dans un instant.",
+  },
+  install: {
+    footerEntry: "Installer l'app",
+    resultEntry: "Ajouter Geodoku à ton écran d'accueil",
+    title: "Installer Geodoku",
+    subtitle: "Une icône sur ton écran d'accueil, la grille du jour en un tap.",
+    iosShareTitle: "Touche Partager",
+    iosShareBody:
+      "En bas de l'écran dans Safari, parfois derrière «\u00A0•••\u00A0». Dans la barre d'adresse dans Chrome.",
+    iosAddTitle: "Choisis «\u00A0Sur l'écran d'accueil\u00A0»",
+    iosAddBody: "Fais défiler la liste des actions si tu ne le vois pas.",
+    iosConfirmTitle: "Touche «\u00A0Ajouter\u00A0»",
+    confirmBody: "Geodoku s'ouvre ensuite depuis son icône, comme une app.",
+    iosStorage:
+      "L'app installée démarre sans les parties de ce navigateur. Avec un compte («\u00A0Mes stats\u00A0»), connecte-toi dans l'app pour les retrouver.",
+    androidMenuTitle: "Ouvre le menu du navigateur",
+    androidMenuBody: "L'icône «\u00A0⋮\u00A0» en haut à droite dans Chrome.",
+    androidInstallTitle: "Choisis «\u00A0Installer l'application\u00A0»",
+    androidInstallBody:
+      "Ou «\u00A0Ajouter à l'écran d'accueil\u00A0», selon le navigateur.",
+    androidConfirmTitle: "Confirme",
+    inAppTitle: "Ouvre d'abord la page dans ton navigateur",
+    inAppBody:
+      "Le navigateur intégré à cette app ne sait pas installer Geodoku. Ouvre son menu «\u00A0•••\u00A0», choisis «\u00A0Ouvrir dans le navigateur\u00A0», puis reviens ici.",
   },
   report: {
     entryLink: "Signaler une erreur",
