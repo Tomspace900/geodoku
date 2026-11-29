@@ -75,7 +75,8 @@
     "react-dom": "^18.3.1",
     "react-router": "^7.18.5",
     "tailwind-merge": "^3.7.0",
-    "vaul": "^1.1.2"
+    "vaul": "^1.1.2",
+    "web-push": "3.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
@@ -85,6 +86,7 @@
     "@types/node": "^24.19.2",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
+    "@types/web-push": "3.6.4",
     "@vitejs/plugin-react": "^6.1.2",
     "autoprefixer": "^10.6.2",
     "convex-test": "^0.0.66",

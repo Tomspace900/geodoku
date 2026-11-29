@@ -19,6 +19,7 @@ import {
   getGridNumberForDate,
   getGridNumberForTodayUtc,
 } from "@/features/game/logic/gridIssue";
+import { useReminderFinished } from "@/features/reminder/hooks/useReminderFinished";
 import { useLocale, useT } from "@/i18n/LocaleContext";
 import { focusWithoutVisibleRing } from "@/lib/focus";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,8 @@ export function GamePage() {
     validAnswers,
   } = useGameState();
   const isBackendDown = useBackendDownTimeout(isLoading);
+  // Rappel quotidien (#194) : pas de rappel aujourd'hui une fois la grille finie.
+  useReminderFinished(state.date, hasGrid && state.status !== "playing");
   const gridNumber = state.date
     ? getGridNumberForDate(state.date)
     : getGridNumberForTodayUtc();

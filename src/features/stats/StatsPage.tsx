@@ -14,6 +14,9 @@ import { wantsAccountDialog } from "@/features/account/logic/openAccount";
 import { isDailyGameFinished } from "@/features/archive/logic/dailyGate";
 import { loadHistory } from "@/features/game/logic/history";
 import { loadPersistedGame } from "@/features/game/logic/persistence";
+import { ReminderSettings } from "@/features/reminder/components/ReminderSettings";
+import { reminderThemes } from "@/features/reminder/logic/reminderMessage";
+import { rememberReminderThemes } from "@/features/reminder/logic/reminderStorage";
 import { useLocale } from "@/i18n/LocaleContext";
 import { api } from "../../../convex/_generated/api";
 import { AccountLine } from "./components/AccountLine";
@@ -77,8 +80,15 @@ function StatsBody({
     [data],
   );
 
-  if (data.status === "loading") return <StatsSkeleton />;
-  const stats = computeMyStats(data.results);
+  const stats = data.status === "ready" ? computeMyStats(data.results) : null;
+  // Le texte du rappel (#194) s'appuie sur les thématiques : gardées pour le
+  // prochain envoi au serveur, si l'appareil est abonné.
+  const rankedThemes = stats?.themes;
+  useEffect(() => {
+    if (rankedThemes) rememberReminderThemes(reminderThemes(rankedThemes));
+  }, [rankedThemes]);
+
+  if (data.status === "loading" || !stats) return <StatsSkeleton />;
   if (stats.played === 0) {
     return (
       <div className="flex flex-col gap-8">
@@ -126,6 +136,7 @@ function StatsBody({
           <ThemeSummary themes={stats.themes} onOpen={openThemes} />
         </div>
       </div>
+      <ReminderSettings finishedDate={replayAllowed ? data.today : null} />
       {footer}
       <DayDrawer
         open={selectedDay !== null}

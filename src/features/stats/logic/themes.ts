@@ -2,7 +2,7 @@ import {
   CONSTRAINT_BY_ID,
   type Constraint,
   type ConstraintCategory,
-} from "@/features/game/logic/constraints";
+} from "../../game/logic/constraints";
 
 /**
  * Thématiques de « Mes stats » (#155) : chaque continent compte à part, les

@@ -2,7 +2,8 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // Point d'entrée du pré-rendu : `scripts/build/prerender.ts` le passe par
   // son chemin au build SSR de Vite, ce que Knip ne suit pas.
-  "entry": ["src/entry-server.tsx"],
+  // Et le service worker du rappel (#194), enregistré par son adresse.
+  "entry": ["src/entry-server.tsx", "public/sw.js"],
   // Lancé par `.husky/pre-commit` (`pnpm lint-staged`), sans paquet husky.
   "ignoreDependencies": ["lint-staged"],
   // Une constante ou un type exporté mais lu seulement dans son fichier n'est

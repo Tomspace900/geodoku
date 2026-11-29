@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { promptInstall, useInstallGuide } from "../hooks/useInstallHelp";
 import { type DrawerGuide, InstallAppDrawer } from "./InstallAppDrawer";
 
-export type InstallSource = "result_screen" | "footer";
+export type InstallSource = "result_screen" | "footer" | "reminder";
 
 /**
  * « Installer l'app » (#167) : sous le partage de la modale de résultat, et

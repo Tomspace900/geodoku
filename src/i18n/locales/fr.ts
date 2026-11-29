@@ -124,6 +124,11 @@ export const fr = {
     dataReportWhy:
       "Ton texte, la case visée et la langue, sans aucun identifiant",
     dataReportRetention: "1 an après traitement, 3 ans au plus",
+    dataReminderName: "Rappel quotidien (facultatif)",
+    dataReminderWhere: "Serveur (Irlande, UE)",
+    dataReminderWhy:
+      "Adresse de notification fournie par Apple, Google, Mozilla ou Microsoft, heure et fuseau, langue, dernière partie finie, trois thématiques et leur part",
+    dataReminderRetention: "Jusqu'à la coupure, ou 14 rappels sans partie",
     dataUsageName: "Mesure d'usage",
     dataUsageWhere: "Serveur (UE) + ID local",
     dataUsageWhy: "Comprendre le parcours (sans e-mail ni nom)",
@@ -549,6 +554,32 @@ export const fr = {
     inAppTitle: "Ouvre d'abord la page dans ton navigateur",
     inAppBody:
       "Le navigateur intégré à cette app ne sait pas installer Geodoku. Ouvre son menu «\u00A0•••\u00A0», choisis «\u00A0Ouvrir dans le navigateur\u00A0», puis reviens ici.",
+  },
+  reminder: {
+    offerTitle: "Te rappeler la grille chaque jour\u00A0?",
+    offerBody: "Une notification par jour, jamais si tu as déjà joué.",
+    offerEnable: "Me le rappeler",
+    offerDismiss: "Pas maintenant",
+    offerInstall:
+      "Installe l'app sur ton écran d'accueil pour recevoir un rappel chaque jour.",
+    offerInstallCta: "Installer l'app",
+    enabled:
+      "C'est noté\u00A0: rappel demain vers {hour}. L'heure se change dans «\u00A0Mes stats\u00A0».",
+    denied:
+      "Notifications refusées. Tu peux les autoriser dans les réglages de ton navigateur.",
+    failed: "Ça n'a pas marché. Réessaie dans un instant.",
+    settingsTitle: "Rappel quotidien",
+    settingsOff: "Une notification par jour, jamais si tu as déjà joué.",
+    settingsEnable: "Activer le rappel",
+    settingsOn:
+      "Une notification vers cette heure-là, sauf si tu as déjà joué.",
+    settingsDisable: "Couper le rappel",
+    settingsDenied:
+      "Les notifications sont bloquées pour Geodoku. Autorise-les dans les réglages de ton navigateur, puis reviens ici.",
+    settingsInstall:
+      "Sur iPhone, le rappel passe par l'app installée sur l'écran d'accueil.",
+    earlier: "Une heure plus tôt",
+    later: "Une heure plus tard",
   },
   report: {
     entryLink: "Signaler une erreur",

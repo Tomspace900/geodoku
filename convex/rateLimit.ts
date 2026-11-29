@@ -21,6 +21,10 @@ import { components } from "./_generated/api";
  *   par jour en tout. Chaque signalement accepté part par e-mail : le plafond
  *   global garde au quota Mailjet de quoi envoyer les 100 codes du jour.
  *
+ * - Rappel quotidien (#194) : 3 abonnements d'affilée puis 5 par jour et par
+ *   `clientId`. Un joueur s'abonne une fois par appareil ; la marge couvre un
+ *   abonnement renouvelé par le navigateur.
+ *
  * Pas une barrière contre un attaquant qui change de clé à chaque appel, mais
  * de quoi arrêter un script naïf et plafonner la facture. La table du
  * composant ne s'efface jamais seule : `health.purgeRateLimits` la vide.
@@ -54,4 +58,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     capacity: 3,
   },
   reportGlobal: { kind: "fixed window", rate: 50, period: DAY },
+  pushSubscribe: {
+    kind: "token bucket",
+    rate: 5,
+    period: DAY,
+    capacity: 3,
+  },
 });

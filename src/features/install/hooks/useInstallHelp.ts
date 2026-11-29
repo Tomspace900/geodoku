@@ -26,7 +26,7 @@ function notify() {
   });
 }
 
-function currentDisplayMode(): DisplayMode {
+export function currentDisplayMode(): DisplayMode {
   return displayModeOf({
     standaloneMedia:
       typeof window.matchMedia === "function" &&

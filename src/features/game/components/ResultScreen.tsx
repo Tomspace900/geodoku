@@ -32,6 +32,7 @@ import {
 } from "@/features/game/logic/share";
 import type { CellGuessDistribution, GameState } from "@/features/game/types";
 import { InstallAppEntry } from "@/features/install/components/InstallAppEntry";
+import { ReminderOffer } from "@/features/reminder/components/ReminderOffer";
 import { useLocale, useT } from "@/i18n/LocaleContext";
 import { cn } from "@/lib/utils";
 import { ResultSlides } from "./ResultSlides";
@@ -280,15 +281,22 @@ export function ResultScreen({
           <p className="text-center text-xs text-on-surface-variant italic">
             {t("ui.comeBackTomorrowGrid")}
           </p>
-          {/* Le joueur vient de finir et pense à demain : le moment d'installer
-              l'app (#167). Téléphone seulement, rien une fois installée. */}
-          <InstallAppEntry
-            source="result_screen"
-            className="gap-1.5 px-2 py-1 text-xs text-on-surface-variant underline decoration-outline-variant/40 underline-offset-2 hover:text-on-surface [&_svg]:size-3.5"
-          >
-            <Smartphone aria-hidden="true" />
-            {t("install.resultEntry")}
-          </InstallAppEntry>
+          {/* Le joueur vient de finir et pense à demain : le moment de proposer
+              le rappel (#194) et d'installer l'app (#167, téléphone seulement,
+              rien une fois installée). Sur iOS dans le navigateur, la carte
+              du rappel renvoie elle-même à l'installation. */}
+          <ReminderOffer
+            finishedDate={state.date}
+            installLink={
+              <InstallAppEntry
+                source="result_screen"
+                className="gap-1.5 px-2 py-1 text-xs text-on-surface-variant underline decoration-outline-variant/40 underline-offset-2 hover:text-on-surface [&_svg]:size-3.5"
+              >
+                <Smartphone aria-hidden="true" />
+                {t("install.resultEntry")}
+              </InstallAppEntry>
+            }
+          />
         </div>
       </DialogContent>
     </Dialog>

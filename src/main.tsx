@@ -10,6 +10,7 @@ import {
 import { isDevHostname } from "@/app/analyticsNoise";
 import { installFlagEmojiFont } from "@/app/flagEmojiFont";
 import { watchInstallEvents } from "@/features/install/hooks/useInstallHelp";
+import { watchReminderOpen } from "@/features/reminder/watchReminderOpen";
 import { oauthCallbackRelay } from "@/lib/convexSite";
 import "@/fonts.css";
 import "@/index.css";
@@ -34,6 +35,7 @@ else disableAnalytics();
 if (!relay) {
   installFlagEmojiFont();
   watchInstallEvents();
+  watchReminderOpen();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <BrowserRouter>

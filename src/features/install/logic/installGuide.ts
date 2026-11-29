@@ -29,7 +29,10 @@ const IOS_DEVICE = /iPhone|iPad|iPod/;
 const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|TikTok/;
 
 /** iPadOS se présente en Mac : seul l'écran tactile le trahit. */
-function isIos({ userAgent, maxTouchPoints }: InstallEnv): boolean {
+export function isIos({
+  userAgent,
+  maxTouchPoints,
+}: Pick<InstallEnv, "userAgent" | "maxTouchPoints">): boolean {
   return (
     IOS_DEVICE.test(userAgent) ||
     (userAgent.includes("Macintosh") && maxTouchPoints > 1)

@@ -120,6 +120,11 @@ export const en = {
     dataReportWhere: "Server (Ireland, EU) & my mailbox (OVH, France)",
     dataReportWhy: "Your text, the cell concerned and language, no identifier",
     dataReportRetention: "1 year after handling, 3 years max",
+    dataReminderName: "Daily reminder (optional)",
+    dataReminderWhere: "Server (Ireland, EU)",
+    dataReminderWhy:
+      "Notification address from Apple, Google, Mozilla or Microsoft, time and time zone, language, last finished game, three themes and their share",
+    dataReminderRetention: "Until turned off, or 14 reminders without a game",
     dataUsageName: "Usage metrics",
     dataUsageWhere: "Server (EU) + local ID",
     dataUsageWhy: "Understand the journey (no email or name)",
@@ -536,6 +541,31 @@ export const en = {
     inAppTitle: "Open this page in your browser first",
     inAppBody:
       'The browser built into this app can\'t install Geodoku. Open its "•••" menu, choose "Open in browser", then come back here.',
+  },
+  reminder: {
+    offerTitle: "Get a reminder for each day's grid?",
+    offerBody: "One notification a day, never once you've played.",
+    offerEnable: "Remind me",
+    offerDismiss: "Not now",
+    offerInstall: "Add the app to your home screen to get a reminder each day.",
+    offerInstallCta: "Get the app",
+    enabled:
+      'Done: reminder tomorrow around {hour}. Change the time in "My stats".',
+    denied:
+      "Notifications blocked. You can allow them in your browser settings.",
+    failed: "That didn't work. Try again in a moment.",
+    settingsTitle: "Daily reminder",
+    settingsOff: "One notification a day, never once you've played.",
+    settingsEnable: "Turn on the reminder",
+    settingsOn:
+      "A notification around this time, unless you've already played.",
+    settingsDisable: "Turn off the reminder",
+    settingsDenied:
+      "Notifications are blocked for Geodoku. Allow them in your browser settings, then come back here.",
+    settingsInstall:
+      "On iPhone, the reminder comes through the app on your home screen.",
+    earlier: "One hour earlier",
+    later: "One hour later",
   },
   report: {
     entryLink: "Report a mistake",

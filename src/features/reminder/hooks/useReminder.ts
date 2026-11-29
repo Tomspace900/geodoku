@@ -1,0 +1,173 @@
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useState } from "react";
+import { useAnalytics } from "@/app/analytics";
+import { getOrCreateClientId } from "@/features/game/logic/clientId";
+import { currentDisplayMode } from "@/features/install/hooks/useInstallHelp";
+import { isIos } from "@/features/install/logic/installGuide";
+import { useLocale } from "@/i18n/LocaleContext";
+import { api } from "../../../../convex/_generated/api";
+import { roundedLocalHour } from "../logic/reminderSchedule";
+import {
+  clearReminder,
+  loadReminder,
+  type StoredReminder,
+  saveReminder,
+} from "../logic/reminderStorage";
+import {
+  type ReminderAvailability,
+  reminderAvailability,
+} from "../logic/reminderSupport";
+
+export type ReminderSource = "result_screen" | "stats";
+
+/**
+ * Ce que l'écran montre du rappel (#194) :
+ * - `hidden` : rien à proposer (pas de push, ou pas de clé VAPID sur ce
+ *   déploiement, ou rendu sans navigateur) ;
+ * - `needs_install` : iOS dans le navigateur, renvoi à l'installation ;
+ * - `denied` : notifications refusées ;
+ * - `off` / `on` : le rappel, coupé ou réglé à une heure.
+ */
+export type ReminderView =
+  | { kind: "hidden" }
+  | { kind: "needs_install" }
+  | { kind: "denied" }
+  | { kind: "off" }
+  | { kind: "on"; hour: number };
+
+export type EnableOutcome = "enabled" | "denied" | "failed";
+
+function detectAvailability(): ReminderAvailability {
+  return reminderAvailability({
+    ios: isIos({
+      userAgent: navigator.userAgent,
+      maxTouchPoints: navigator.maxTouchPoints,
+    }),
+    displayMode: currentDisplayMode(),
+    hasPush: "serviceWorker" in navigator && "PushManager" in window,
+    permission:
+      typeof Notification === "undefined" ? null : Notification.permission,
+  });
+}
+
+export function localTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+function viewOf(
+  vapidKey: string | null | undefined,
+  availability: ReminderAvailability | null,
+  stored: StoredReminder | null,
+): ReminderView {
+  if (!vapidKey || availability === null || availability === "unsupported") {
+    return { kind: "hidden" };
+  }
+  if (availability === "needs_install") return { kind: "needs_install" };
+  if (availability === "denied") return { kind: "denied" };
+  return stored ? { kind: "on", hour: stored.hour } : { kind: "off" };
+}
+
+export function useReminder(source: ReminderSource) {
+  const analytics = useAnalytics();
+  const { locale } = useLocale();
+  const vapidKey = useQuery(api.push.vapidPublicKey);
+  const subscribe = useMutation(api.push.subscribe);
+  const update = useMutation(api.push.update);
+  const unsubscribe = useMutation(api.push.unsubscribe);
+  const [stored, setStored] = useState<StoredReminder | null>(null);
+  const [availability, setAvailability] = useState<ReminderAvailability | null>(
+    null,
+  );
+  const [busy, setBusy] = useState(false);
+
+  // Lu après le montage : le pré-rendu n'a ni navigateur ni stockage.
+  useEffect(() => {
+    setStored(loadReminder());
+    setAvailability(detectAvailability());
+  }, []);
+
+  /**
+   * Le tap : la permission se demande en premier, sans rien attendre avant,
+   * sans quoi iOS refuse de l'afficher.
+   */
+  async function enable(finishedDate: string | null): Promise<EnableOutcome> {
+    if (!vapidKey) return "failed";
+    setBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        analytics.capture("reminder_permission_denied", { source, permission });
+        setAvailability(detectAvailability());
+        return "denied";
+      }
+      const { subscribeToPush } = await import("../pushClient");
+      const keys = await subscribeToPush(vapidKey);
+      const hour = roundedLocalHour(new Date());
+      const result = await subscribe({
+        clientId: getOrCreateClientId(),
+        ...keys,
+        locale,
+        timeZone: localTimeZone(),
+        hour,
+        finishedDate,
+      });
+      if (result !== "subscribed") return "failed";
+      const next: StoredReminder = {
+        endpoint: keys.endpoint,
+        hour,
+        themes: loadReminder()?.themes ?? null,
+        markedDate: finishedDate,
+      };
+      saveReminder(next);
+      setStored(next);
+      analytics.capture("reminder_enabled", { source, hour });
+      return "enabled";
+    } catch {
+      return "failed";
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function changeHour(hour: number): Promise<void> {
+    if (!stored) return;
+    const next = { ...stored, hour };
+    saveReminder(next);
+    setStored(next);
+    try {
+      const alive = await update({
+        endpoint: stored.endpoint,
+        locale,
+        timeZone: localTimeZone(),
+        hour,
+      });
+      if (!alive) {
+        clearReminder();
+        setStored(null);
+      }
+    } catch {
+      // Hors ligne : l'heure affichée reste, le prochain réglage la renverra.
+    }
+  }
+
+  async function disable(): Promise<void> {
+    if (!stored) return;
+    clearReminder();
+    setStored(null);
+    analytics.capture("reminder_disabled", { source });
+    await Promise.allSettled([
+      unsubscribe({ endpoint: stored.endpoint }),
+      import("../pushClient").then(({ unsubscribeFromPush }) =>
+        unsubscribeFromPush(),
+      ),
+    ]);
+  }
+
+  return {
+    view: viewOf(vapidKey, availability, stored),
+    busy,
+    enable,
+    changeHour,
+    disable,
+  };
+}

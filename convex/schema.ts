@@ -1,6 +1,10 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
+  reminderTemplateValidator,
+  reminderThemesValidator,
+} from "./pushValidators";
+import {
   reportCategoryValidator,
   reportStatusValidator,
   reportTargetValidator,
@@ -100,9 +104,14 @@ export default defineSchema({
 
   // Surveillance (`server_health_hourly`) : refus du rate limiter par heure UTC
   // ("YYYY-MM-DDTHH"), et la répartition vue au passage précédent du cron.
+  // Rappels (#194) : envoyés, échoués, abonnements expirés (refus du service
+  // de push, ou 14 rappels sans partie finie).
   healthCounters: defineTable({
     hour: v.string(),
     rateLimited: v.number(),
+    remindersSent: v.optional(v.number()),
+    remindersFailed: v.optional(v.number()),
+    subscriptionsExpired: v.optional(v.number()),
   }).index("by_hour", ["hour"]),
   healthSnapshots: defineTable({
     key: v.literal("singleton"),
@@ -127,6 +136,37 @@ export default defineSchema({
     .index("by_report_id", ["reportId"])
     .index("by_status", ["status"])
     .index("by_status_and_status_changed_at", ["status", "statusChangedAt"]),
+
+  // Rappel quotidien (#194) : un abonnement push par appareil, sans lien au
+  // compte ni à la partie. `endpoint` est l'adresse fournie par le service de
+  // push (Apple, Google, Mozilla) et sert de clé. L'heure est locale, avec son
+  // fuseau IANA (l'heure d'été suit) ; `nextSendAt` en dérive après chaque
+  // passage du cron. Supprimé au désabonnement, au refus du service de push,
+  // ou après 14 rappels de suite sans partie finie.
+  pushSubscriptions: defineTable({
+    endpoint: v.string(),
+    p256dh: v.string(),
+    auth: v.string(),
+    locale: v.union(v.literal("fr"), v.literal("en")),
+    timeZone: v.string(),
+    hour: v.number(),
+    lastFinishedDate: v.optional(v.string()),
+    themes: v.optional(reminderThemesValidator),
+    lastTemplate: v.optional(reminderTemplateValidator),
+    missedCount: v.number(),
+    nextSendAt: v.number(),
+  })
+    .index("by_endpoint", ["endpoint"])
+    .index("by_next_send_at", ["nextSendAt"]),
+
+  // Contraintes du jour jamais sorties avant, calculées au premier envoi du
+  // jour (#194) : un cache d'une ligne, pour ne pas relire toutes les grilles
+  // passées à chaque passage du cron.
+  reminderDay: defineTable({
+    key: v.literal("singleton"),
+    date: v.string(),
+    newConstraintIds: v.array(v.string()),
+  }).index("by_key", ["key"]),
 
   // Alertes déjà envoyées par e-mail (une grille manquante, par date), pour
   // n'en envoyer qu'une par événement. Clé lisible : `missing-grid:2026-11-18`.

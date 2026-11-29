@@ -74,6 +74,12 @@ const DATA_ROWS: readonly (readonly TKey[])[] = [
     "privacy.dataReportRetention",
   ],
   [
+    "privacy.dataReminderName",
+    "privacy.dataReminderWhere",
+    "privacy.dataReminderWhy",
+    "privacy.dataReminderRetention",
+  ],
+  [
     "privacy.dataUsageName",
     "privacy.dataUsageWhere",
     "privacy.dataUsageWhy",
