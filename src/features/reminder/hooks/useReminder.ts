@@ -9,6 +9,7 @@ import { api } from "../../../../convex/_generated/api";
 import { DEFAULT_REMINDER_HOUR } from "../logic/reminderSchedule";
 import {
   clearReminder,
+  forgetReminderAutoAsked,
   loadReminder,
   type StoredReminder,
   saveReminder,
@@ -54,12 +55,21 @@ export function localTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+/**
+ * `stored` vaut `undefined` tant que l'appareil n'a pas été vérifié : rien ne
+ * s'affiche, et la demande automatique attend.
+ */
 function viewOf(
   vapidKey: string | null | undefined,
   availability: ReminderAvailability | null,
-  stored: StoredReminder | null,
+  stored: StoredReminder | null | undefined,
 ): ReminderView {
-  if (!vapidKey || availability === null || availability === "unsupported") {
+  if (
+    !vapidKey ||
+    availability === null ||
+    availability === "unsupported" ||
+    stored === undefined
+  ) {
     return { kind: "hidden" };
   }
   if (availability === "needs_install") return { kind: "needs_install" };
@@ -74,16 +84,45 @@ export function useReminder(source: ReminderSource) {
   const subscribe = useMutation(api.push.subscribe);
   const update = useMutation(api.push.update);
   const unsubscribe = useMutation(api.push.unsubscribe);
-  const [stored, setStored] = useState<StoredReminder | null>(null);
+  const [stored, setStored] = useState<StoredReminder | null | undefined>(
+    undefined,
+  );
   const [availability, setAvailability] = useState<ReminderAvailability | null>(
     null,
   );
   const [busy, setBusy] = useState(false);
 
   // Lu après le montage : le pré-rendu n'a ni navigateur ni stockage.
+  // Le stockage ne suffit pas : l'appareil fait foi. Une app désinstallée puis
+  // réinstallée sur Android garde le stockage de Chrome mais perd la
+  // permission ; des notifications coupées dans les réglages aussi. Un
+  // rappel que l'appareil ne recevrait plus est alors oublié (serveur
+  // compris), et la demande automatique de l'app installée peut revenir.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: une fois, au montage
   useEffect(() => {
-    setStored(loadReminder());
-    setAvailability(detectAvailability());
+    let cancelled = false;
+    const availability = detectAvailability();
+    setAvailability(availability);
+    const saved = loadReminder();
+    if (!saved || availability === "needs_install") {
+      setStored(saved);
+      return;
+    }
+    import("../pushClient")
+      .then(({ hasPushSubscription }) => hasPushSubscription(saved.endpoint))
+      .catch(() => false)
+      .then((alive) => {
+        if (cancelled) return;
+        if (!alive) {
+          clearReminder();
+          forgetReminderAutoAsked();
+          void unsubscribe({ endpoint: saved.endpoint }).catch(() => {});
+        }
+        setStored(alive ? saved : null);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /**

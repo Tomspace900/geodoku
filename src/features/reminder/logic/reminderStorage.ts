@@ -95,3 +95,8 @@ export function wasReminderAutoAsked(): boolean {
 export function markReminderAutoAsked(): void {
   safeSet(STORAGE_KEYS.reminderAutoAsked, "1");
 }
+
+/** Rappel perdu par l'appareil (réinstallation) : la demande peut revenir. */
+export function forgetReminderAutoAsked(): void {
+  safeRemove(STORAGE_KEYS.reminderAutoAsked);
+}

@@ -45,6 +45,17 @@ export async function subscribeToPush(
   }
 }
 
+/**
+ * L'appareil reçoit-il encore ce rappel ? Permission accordée et abonnement
+ * du navigateur à la même adresse.
+ */
+export async function hasPushSubscription(endpoint: string): Promise<boolean> {
+  if (Notification.permission !== "granted") return false;
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  const subscription = await registration?.pushManager.getSubscription();
+  return subscription?.endpoint === endpoint;
+}
+
 /** Retire l'abonnement et le service worker, qui ne servait qu'à lui. */
 export async function unsubscribeFromPush(): Promise<void> {
   const registration = await navigator.serviceWorker.getRegistration("/");
