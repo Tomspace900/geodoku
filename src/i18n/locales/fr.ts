@@ -569,10 +569,7 @@ export const fr = {
       "Notifications refusées. Tu peux les autoriser dans les réglages de ton navigateur.",
     failed: "Ça n'a pas marché. Réessaie dans un instant.",
     settingsTitle: "Rappel quotidien",
-    settingsOff: "Une notification par jour, jamais si tu as déjà joué.",
     settingsEnable: "Activer le rappel",
-    settingsOn:
-      "Une notification vers cette heure-là, sauf si tu as déjà joué.",
     settingsDisable: "Couper le rappel",
     settingsDenied:
       "Les notifications sont bloquées pour Geodoku. Autorise-les dans les réglages de ton navigateur, puis reviens ici.",

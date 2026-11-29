@@ -555,10 +555,7 @@ export const en = {
       "Notifications blocked. You can allow them in your browser settings.",
     failed: "That didn't work. Try again in a moment.",
     settingsTitle: "Daily reminder",
-    settingsOff: "One notification a day, never once you've played.",
     settingsEnable: "Turn on the reminder",
-    settingsOn:
-      "A notification around this time, unless you've already played.",
     settingsDisable: "Turn off the reminder",
     settingsDenied:
       "Notifications are blocked for Geodoku. Allow them in your browser settings, then come back here.",

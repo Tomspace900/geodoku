@@ -102,11 +102,8 @@ export function nextReminderAt(
   );
 }
 
-/** Heure locale du joueur, arrondie à l'heure la plus proche. */
-export function roundedLocalHour(date: Date): number {
-  const hour = date.getHours() + (date.getMinutes() >= 30 ? 1 : 0);
-  return hour % 24;
-}
+/** Midi, heure locale du joueur : l'heure du rappel tant qu'il ne la change pas. */
+export const DEFAULT_REMINDER_HOUR = 12;
 
 /** « 14 h » en français, « 2 PM » en anglais. */
 export function formatReminderHour(locale: string, hour: number): string {

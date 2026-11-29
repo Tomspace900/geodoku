@@ -3,7 +3,6 @@ import {
   formatReminderHour,
   isValidTimeZone,
   nextReminderAt,
-  roundedLocalHour,
 } from "../reminderSchedule";
 
 const at = (iso: string) => Date.parse(iso);
@@ -61,16 +60,6 @@ describe("isValidTimeZone", () => {
 
   it("refuse un fuseau inconnu", () => {
     expect(isValidTimeZone("Mars/Olympus")).toBe(false);
-  });
-});
-
-describe("roundedLocalHour", () => {
-  it("arrondit à l'heure la plus proche", () => {
-    expect(roundedLocalHour(new Date(2026, 5, 10, 13, 40))).toBe(14);
-  });
-
-  it("revient à minuit après 23 h 30", () => {
-    expect(roundedLocalHour(new Date(2026, 5, 10, 23, 45))).toBe(0);
   });
 });
 

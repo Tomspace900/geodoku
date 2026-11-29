@@ -87,3 +87,11 @@ export function isReminderOfferDismissed(): boolean {
 export function dismissReminderOffer(): void {
   safeSet(STORAGE_KEYS.reminderOfferDismissed, "1");
 }
+
+export function wasReminderAutoAsked(): boolean {
+  return safeGet(STORAGE_KEYS.reminderAutoAsked) !== null;
+}
+
+export function markReminderAutoAsked(): void {
+  safeSet(STORAGE_KEYS.reminderAutoAsked, "1");
+}

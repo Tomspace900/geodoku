@@ -11,8 +11,8 @@ const HOURS_PER_DAY = 24;
 
 /**
  * Réglage du rappel quotidien (#194), en bas de « Mes stats », avec ou sans
- * compte : l'heure, d'une heure à l'autre, et « Couper le rappel ». Rien là
- * où le push n'existe pas.
+ * compte : une ligne, l'heure d'une heure à l'autre puis « Couper le rappel ».
+ * Rien là où le push n'existe pas.
  */
 export function ReminderSettings({
   finishedDate,
@@ -30,77 +30,76 @@ export function ReminderSettings({
 
   return (
     <StatsSection title={t("reminder.settingsTitle")}>
-      <div className="flex flex-col gap-3 rounded-xl bg-surface-low px-4 py-3 text-sm text-on-surface-variant">
-        {view.kind === "needs_install" && (
-          <>
-            <p>{t("reminder.settingsInstall")}</p>
-            <InstallAppEntry
-              source="reminder"
-              className="h-9 self-start rounded-md bg-surface-highest px-3 text-sm font-medium text-on-surface hover:bg-surface-highest/70"
-            >
-              {t("reminder.offerInstallCta")}
-            </InstallAppEntry>
-          </>
-        )}
-        {view.kind === "denied" && <p>{t("reminder.settingsDenied")}</p>}
-        {view.kind === "off" && (
-          <>
-            <p>
-              {outcome === "failed"
-                ? t("reminder.failed")
-                : t("reminder.settingsOff")}
+      {view.kind === "needs_install" && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-on-surface-variant">
+          <p>{t("reminder.settingsInstall")}</p>
+          <InstallAppEntry
+            source="reminder"
+            className="h-9 rounded-md bg-surface-highest px-3 text-sm font-medium text-on-surface hover:bg-surface-highest/70"
+          >
+            {t("reminder.offerInstallCta")}
+          </InstallAppEntry>
+        </div>
+      )}
+      {view.kind === "denied" && (
+        <p className="text-sm text-on-surface-variant">
+          {t("reminder.settingsDenied")}
+        </p>
+      )}
+      {view.kind === "off" && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={reminder.busy}
+            onClick={async () =>
+              setOutcome(await reminder.enable(finishedDate))
+            }
+          >
+            {t("reminder.settingsEnable")}
+          </Button>
+          {outcome === "failed" && (
+            <p className="text-sm text-on-surface-variant">
+              {t("reminder.failed")}
             </p>
+          )}
+        </div>
+      )}
+      {view.kind === "on" && (
+        <div className="flex items-center gap-4">
+          <div className="flex items-center">
             <Button
               type="button"
-              variant="secondary"
-              size="sm"
-              className="self-start"
-              disabled={reminder.busy}
-              onClick={async () =>
-                setOutcome(await reminder.enable(finishedDate))
-              }
+              variant="ghost"
+              size="icon"
+              aria-label={t("reminder.earlier")}
+              onClick={() => shiftHour(view.hour, -1)}
             >
-              {t("reminder.settingsEnable")}
+              <ChevronLeft aria-hidden="true" />
             </Button>
-          </>
-        )}
-        {view.kind === "on" && (
-          <>
-            <div className="flex items-center gap-1">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t("reminder.earlier")}
-                onClick={() => shiftHour(view.hour, -1)}
-              >
-                <ChevronLeft aria-hidden="true" />
-              </Button>
-              <span className="min-w-16 text-center font-serif text-2xl text-on-surface tabular-nums">
-                {formatReminderHour(locale, view.hour)}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t("reminder.later")}
-                onClick={() => shiftHour(view.hour, 1)}
-              >
-                <ChevronRight aria-hidden="true" />
-              </Button>
-            </div>
-            <p>{t("reminder.settingsOn")}</p>
+            <span className="min-w-14 text-center font-serif text-xl text-on-surface tabular-nums">
+              {formatReminderHour(locale, view.hour)}
+            </span>
             <Button
               type="button"
-              variant="link"
-              className="self-start"
-              onClick={() => reminder.disable()}
+              variant="ghost"
+              size="icon"
+              aria-label={t("reminder.later")}
+              onClick={() => shiftHour(view.hour, 1)}
             >
-              {t("reminder.settingsDisable")}
+              <ChevronRight aria-hidden="true" />
             </Button>
-          </>
-        )}
-      </div>
+          </div>
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => reminder.disable()}
+          >
+            {t("reminder.settingsDisable")}
+          </Button>
+        </div>
+      )}
     </StatsSection>
   );
 }

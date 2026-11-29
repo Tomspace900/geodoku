@@ -81,6 +81,11 @@ export const STORAGE_KEYS = {
    * dernières thématiques calculées par « Mes stats ». localStorage.
    */
   reminder: "geodoku:reminder-v1",
+  /**
+   * Demande automatique du rappel déjà faite dans l'app installée (#194) :
+   * une seule fois par appareil. localStorage.
+   */
+  reminderAutoAsked: "geodoku:reminder-auto-asked",
   /** Carte « Te rappeler la grille ? » écartée par « Pas maintenant ». localStorage. */
   reminderOfferDismissed: "geodoku:reminder-offer-dismissed",
   /** Token admin — éphémère, sessionStorage. */

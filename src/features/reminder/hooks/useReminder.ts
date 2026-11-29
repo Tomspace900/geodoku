@@ -6,7 +6,7 @@ import { currentDisplayMode } from "@/features/install/hooks/useInstallHelp";
 import { isIos } from "@/features/install/logic/installGuide";
 import { useLocale } from "@/i18n/LocaleContext";
 import { api } from "../../../../convex/_generated/api";
-import { roundedLocalHour } from "../logic/reminderSchedule";
+import { DEFAULT_REMINDER_HOUR } from "../logic/reminderSchedule";
 import {
   clearReminder,
   loadReminder,
@@ -18,7 +18,7 @@ import {
   reminderAvailability,
 } from "../logic/reminderSupport";
 
-export type ReminderSource = "result_screen" | "stats";
+export type ReminderSource = "result_screen" | "stats" | "auto";
 
 /**
  * Ce que l'écran montre du rappel (#194) :
@@ -37,7 +37,7 @@ export type ReminderView =
 
 export type EnableOutcome = "enabled" | "denied" | "failed";
 
-function detectAvailability(): ReminderAvailability {
+export function detectAvailability(): ReminderAvailability {
   return reminderAvailability({
     ios: isIos({
       userAgent: navigator.userAgent,
@@ -102,7 +102,7 @@ export function useReminder(source: ReminderSource) {
       }
       const { subscribeToPush } = await import("../pushClient");
       const keys = await subscribeToPush(vapidKey);
-      const hour = roundedLocalHour(new Date());
+      const hour = DEFAULT_REMINDER_HOUR;
       const result = await subscribe({
         clientId: getOrCreateClientId(),
         ...keys,
