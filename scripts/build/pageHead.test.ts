@@ -58,7 +58,7 @@ describe("applyPageHead", () => {
 
   it("pointe le manifest de la langue de la page", () => {
     expect(applyPageHead(template, pageMeta("/en/about"))).toContain(
-      '<link rel="manifest" href="/manifest-en.webmanifest" />',
+      '<link rel="manifest" href="/manifest-en.webmanifest" crossorigin="use-credentials" />',
     );
   });
 

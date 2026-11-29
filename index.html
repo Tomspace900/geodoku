@@ -24,7 +24,10 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest-fr.webmanifest" />
+    <!-- use-credentials : sans cookie, Chrome lit le manifest d'un site protégé
+         (develop, derrière l'authentification Vercel) comme la page de connexion,
+         et refuse d'installer l'app. Sans effet en prod (même origine, publique). -->
+    <link rel="manifest" href="/manifest-fr.webmanifest" crossorigin="use-credentials" />
     <!-- Nom sous l'icône d'une app ajoutée à l'écran d'accueil d'iOS (#167). -->
     <meta name="apple-mobile-web-app-title" content="Geodoku" />
     <meta name="theme-color" content="#f9f9f9" />
