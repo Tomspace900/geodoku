@@ -21,10 +21,13 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",
-      // Pas d'`icon` : Android l'affiche en grand carré à droite, en double
-      // de l'icône de l'app déjà à gauche. iOS l'ignore, il prend l'icône de
-      // l'app. Le badge est la petite icône de la barre d'état d'Android :
-      // une silhouette (seule la transparence compte), sinon un carré plein.
+      // Android affiche toujours une grande icône à droite : sans `icon`,
+      // Chrome en tire une lettre de l'adresse (« W » de www) sur fond gris.
+      // Le logo vaut mieux, même en double de l'icône de l'app à gauche.
+      // iOS l'ignore et prend l'icône de l'app.
+      icon: "/icon-192.png",
+      // Petite icône de la barre d'état d'Android : une silhouette (seule la
+      // transparence compte), sinon un carré plein.
       badge: "/notification-badge.png",
       tag: "daily-reminder",
       data: { url: data.url || "/" },
