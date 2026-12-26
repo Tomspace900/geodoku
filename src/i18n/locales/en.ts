@@ -168,7 +168,7 @@ export const en = {
     entries: {
       appTitle: "Geodoku on your home screen",
       appBody:
-        "Several of you asked for a real app: you can now install Geodoku on your phone! No need to go through your browser anymore, install it from the link at the bottom of the page. You can also set a daily reminder so you never miss the grid of the day!",
+        "Several of you wanted a real app, and here it is! Install Geodoku on your phone from the link at the bottom of the page and that's it, no need to open your browser anymore. You can also set a daily reminder so you never miss the grid of the day.",
       reportTitle: "Report a mistake, and a month of practice",
       reportBody:
         "Doubt an answer? A small update that now lets you report a mistake from a cell of the solution grid, by clicking the little flag. Or a general bug, straight from the bottom of the page. I've also opened practice to the last 30 days, up from 7.",
@@ -570,7 +570,8 @@ export const en = {
     failed: "That didn't work. Try again in a moment.",
     settingsTitle: "Daily reminder",
     settingsEnable: "Turn on the reminder",
-    settingsDisable: "Turn off the reminder",
+    settingsDisable: "Turn off",
+    settingsDisableLabel: "Turn off the reminder",
     settingsDenied:
       "Notifications are blocked for Geodoku. Allow them in your browser settings, then come back here.",
     settingsDeniedInApp:

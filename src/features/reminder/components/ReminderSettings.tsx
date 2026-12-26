@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Bell, BellOff, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { InstallAppEntry } from "@/features/install/components/InstallAppEntry";
@@ -12,7 +12,8 @@ const HOURS_PER_DAY = 24;
 
 /**
  * Réglage du rappel quotidien (#194), en bas de « Mes stats », avec ou sans
- * compte : une ligne, l'heure d'une heure à l'autre puis « Couper le rappel ».
+ * compte : un encart, l'heure à gauche (d'une heure à l'autre) et « Couper » à
+ * droite.
  * Rien là où le push n'existe pas.
  */
 export function ReminderSettings({
@@ -32,7 +33,7 @@ export function ReminderSettings({
   return (
     <StatsSection title={t("reminder.settingsTitle")}>
       {view.kind === "needs_install" && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-on-surface-variant">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-surface-low px-4 py-3 text-sm text-on-surface-variant">
           <p>{t("reminder.settingsInstall")}</p>
           <InstallAppEntry
             source="reminder"
@@ -43,7 +44,8 @@ export function ReminderSettings({
         </div>
       )}
       {view.kind === "denied" && (
-        <p className="text-sm text-on-surface-variant">
+        <p className="flex items-start gap-3 rounded-xl bg-surface-low px-4 py-3 text-sm text-on-surface-variant">
+          <BellOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {t(
             currentDisplayMode() === "standalone"
               ? "reminder.settingsDeniedInApp"
@@ -62,6 +64,7 @@ export function ReminderSettings({
               setOutcome(await reminder.enable(finishedDate))
             }
           >
+            <Bell aria-hidden="true" />
             {t("reminder.settingsEnable")}
           </Button>
           {outcome === "failed" && (
@@ -72,7 +75,7 @@ export function ReminderSettings({
         </div>
       )}
       {view.kind === "on" && (
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between rounded-xl bg-surface-low px-1.5 py-1">
           <div className="flex items-center">
             <Button
               type="button"
@@ -98,9 +101,11 @@ export function ReminderSettings({
           </div>
           <Button
             type="button"
-            variant="link"
+            variant="ghost"
+            aria-label={t("reminder.settingsDisableLabel")}
             onClick={() => reminder.disable()}
           >
+            <BellOff aria-hidden="true" />
             {t("reminder.settingsDisable")}
           </Button>
         </div>
