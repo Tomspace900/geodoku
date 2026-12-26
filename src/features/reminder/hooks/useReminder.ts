@@ -101,8 +101,8 @@ export function useReminder(source: ReminderSource) {
   // permission ; des notifications coupées dans les réglages aussi. Un
   // rappel que l'appareil ne recevrait plus est alors oublié (serveur
   // compris), et la proposition de l'app installée peut revenir.
-  // Même chose quand le serveur a supprimé l'abonnement (14 rappels sans
-  // partie) : on le lui demande dès l'ouverture, sans quoi l'écran annonçait un
+  // Même chose quand le serveur a supprimé l'abonnement (refusé par le
+  // service de push) : on le lui demande dès l'ouverture, sans quoi l'écran annonçait un
   // rappel qui ne partait plus. Hors ligne, on garde ce que dit l'appareil.
   function checkDevice() {
     const availability = detectAvailability();

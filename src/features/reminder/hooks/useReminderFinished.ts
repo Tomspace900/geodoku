@@ -9,7 +9,7 @@ import { localTimeZone } from "./useReminder";
 /**
  * Grille du jour finie sur un appareil abonné (#194) : on prévient le serveur
  * une fois par jour, pour qu'aucun rappel ne parte aujourd'hui. Si le serveur
- * a déjà supprimé l'abonnement (14 rappels sans partie), l'appareil l'oublie.
+ * a déjà supprimé l'abonnement (refusé par le service de push), l'appareil l'oublie.
  */
 export function useReminderFinished(date: string | null, finished: boolean) {
   const { locale } = useLocale();

@@ -12,8 +12,8 @@ const HOURS_PER_DAY = 24;
 
 /**
  * Réglage du rappel quotidien (#194), en bas de « Mes stats », avec ou sans
- * compte : un encart, l'heure à gauche (d'une heure à l'autre) et « Couper » à
- * droite.
+ * compte : un encart, l'heure à gauche (d'une heure à l'autre) et la
+ * cloche barrée qui le coupe à droite.
  * Rien là où le push n'existe pas.
  */
 export function ReminderSettings({
@@ -102,11 +102,12 @@ export function ReminderSettings({
           <Button
             type="button"
             variant="ghost"
-            aria-label={t("reminder.settingsDisableLabel")}
+            size="icon"
+            aria-label={t("reminder.settingsDisable")}
+            title={t("reminder.settingsDisable")}
             onClick={() => reminder.disable()}
           >
             <BellOff aria-hidden="true" />
-            {t("reminder.settingsDisable")}
           </Button>
         </div>
       )}

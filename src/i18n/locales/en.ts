@@ -124,7 +124,7 @@ export const en = {
     dataReminderWhere: "Server (Ireland, EU)",
     dataReminderWhy:
       "Notification address from Apple, Google, Mozilla or Microsoft, time and time zone, language, last finished game",
-    dataReminderRetention: "Until turned off, or 14 reminders without a game",
+    dataReminderRetention: "Until turned off",
     dataUsageName: "Usage metrics",
     dataUsageWhere: "Server (EU) + local ID",
     dataUsageWhy: "Understand the journey (no email or name)",
@@ -570,8 +570,7 @@ export const en = {
     failed: "That didn't work. Try again in a moment.",
     settingsTitle: "Daily reminder",
     settingsEnable: "Turn on the reminder",
-    settingsDisable: "Turn off",
-    settingsDisableLabel: "Turn off the reminder",
+    settingsDisable: "Turn off the reminder",
     settingsDenied:
       "Notifications are blocked for Geodoku. Allow them in your browser settings, then come back here.",
     settingsDeniedInApp:

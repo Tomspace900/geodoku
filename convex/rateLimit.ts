@@ -58,10 +58,12 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     capacity: 3,
   },
   reportGlobal: { kind: "fixed window", rate: 50, period: DAY },
-  pushSubscribe: {
+  // Couper puis réactiver recrée l'abonnement : un geste normal, à ne pas
+  // bloquer. La limite n'arrête qu'un script.
+  reminderSubscribe: {
     kind: "token bucket",
-    rate: 5,
+    rate: 50,
     period: DAY,
-    capacity: 3,
+    capacity: 20,
   },
 });

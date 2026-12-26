@@ -128,7 +128,7 @@ export const fr = {
     dataReminderWhere: "Serveur (Irlande, UE)",
     dataReminderWhy:
       "Adresse de notification fournie par Apple, Google, Mozilla ou Microsoft, heure et fuseau, langue, dernière partie finie",
-    dataReminderRetention: "Jusqu'à la coupure, ou 14 rappels sans partie",
+    dataReminderRetention: "Jusqu'à la coupure",
     dataUsageName: "Mesure d'usage",
     dataUsageWhere: "Serveur (UE) + ID local",
     dataUsageWhy: "Comprendre le parcours (sans e-mail ni nom)",
@@ -584,8 +584,7 @@ export const fr = {
     failed: "Ça n'a pas marché. Réessaie dans un instant.",
     settingsTitle: "Rappel quotidien",
     settingsEnable: "Activer le rappel",
-    settingsDisable: "Couper",
-    settingsDisableLabel: "Couper le rappel",
+    settingsDisable: "Couper le rappel",
     settingsDenied:
       "Les notifications sont bloquées pour Geodoku. Autorise-les dans les réglages de ton navigateur, puis reviens ici.",
     settingsDeniedInApp:

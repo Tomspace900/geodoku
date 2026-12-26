@@ -3,8 +3,8 @@ import { isReminderHour } from "./reminderSchedule";
 
 /**
  * Rappel quotidien de cet appareil (#194), tel que l'appareil le connaît.
- * Le serveur fait foi : un abonnement qu'il a supprimé (14 rappels sans
- * partie) se découvre au prochain appel, qui rend `false`.
+ * Le serveur fait foi : un abonnement qu'il a supprimé (refusé par le
+ * service de push) se découvre au prochain appel, qui rend `false`.
  */
 export type StoredReminder = {
   endpoint: string;

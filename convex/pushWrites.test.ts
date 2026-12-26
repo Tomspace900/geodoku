@@ -7,7 +7,6 @@ import { describe, expect, it, vi } from "vitest";
 import { getGridNumberForDate } from "../src/features/game/logic/gridIssue";
 import { api, internal } from "./_generated/api";
 import { daysAgoUTC, todayUTC } from "./lib/dates";
-import { MAX_MISSED_REMINDERS } from "./push";
 import schema from "./schema";
 
 const modules = import.meta.glob([
@@ -103,6 +102,16 @@ describe("push.subscribe", () => {
     );
     expect(count).toBe(1);
   });
+
+  it("laisse couper et réactiver le rappel plusieurs fois de suite", async () => {
+    const backend = createBackend();
+    const results: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      results.push(await subscribe(backend));
+      await backend.mutation(api.push.unsubscribe, { endpoint: ENDPOINT });
+    }
+    expect(new Set(results)).toEqual(new Set(["subscribed"]));
+  });
 });
 
 describe("push.claimDueReminders", () => {
@@ -141,26 +150,6 @@ describe("push.claimDueReminders", () => {
     await backend.mutation(internal.push.claimDueReminders, {});
     const second = await backend.mutation(internal.push.claimDueReminders, {});
     expect(second.sends).toEqual([]);
-  });
-
-  it("supprime l'abonnement après 14 rappels sans partie finie", async () => {
-    const backend = createBackend();
-    await seedGrid(backend, todayUTC());
-    await subscribe(backend);
-    await backend.run(async (ctx) => {
-      const row = await ctx.db.query("pushSubscriptions").first();
-      if (row) {
-        await ctx.db.patch(row._id, {
-          missedCount: MAX_MISSED_REMINDERS,
-          nextSendAt: Date.now() - 1,
-        });
-      }
-    });
-    await backend.mutation(internal.push.claimDueReminders, {});
-    const remaining = await backend.run((ctx) =>
-      ctx.db.query("pushSubscriptions").collect(),
-    );
-    expect(remaining).toEqual([]);
   });
 
   it("garde la date locale prévue quand le cron passe après minuit", async () => {
@@ -231,23 +220,22 @@ describe("push.update", () => {
 });
 
 describe("push.markFinished", () => {
-  it("remet à zéro les rappels sans partie", async () => {
+  it("retient le rappel du jour", async () => {
     const backend = createBackend();
+    await seedGrid(backend, todayUTC());
     await subscribe(backend);
-    await backend.run(async (ctx) => {
-      const row = await ctx.db.query("pushSubscriptions").first();
-      if (row) await ctx.db.patch(row._id, { missedCount: 5 });
-    });
+    await makeDue(backend);
     await backend.mutation(api.push.markFinished, {
       endpoint: ENDPOINT,
       date: todayUTC(),
       locale: "fr",
       timeZone: "Europe/Paris",
     });
-    const row = await backend.run((ctx) =>
-      ctx.db.query("pushSubscriptions").first(),
+    const { sends } = await backend.mutation(
+      internal.push.claimDueReminders,
+      {},
     );
-    expect(row?.missedCount).toBe(0);
+    expect(sends).toEqual([]);
   });
 
   it("dit au client que l'abonnement n'existe plus", async () => {

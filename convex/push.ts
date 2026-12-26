@@ -24,8 +24,6 @@ const reminderLocaleValidator = v.union(v.literal("fr"), v.literal("en"));
  * Aucune query ne lit les abonnements.
  */
 
-/** 14 rappels de suite sans partie finie : le joueur ne joue plus. */
-export const MAX_MISSED_REMINDERS = 14;
 const CLAIM_BATCH = 100;
 /** Un rappel en retard de plus de 2 h (cron arrêté) ne part pas : mauvaise heure. */
 const MAX_LATENESS_MS = 2 * 60 * 60 * 1000;
@@ -134,7 +132,7 @@ export const subscribe = mutation({
       await ctx.db.patch(existing._id, fields);
       return "subscribed";
     }
-    const limit = await rateLimiter.limit(ctx, "pushSubscribe", {
+    const limit = await rateLimiter.limit(ctx, "reminderSubscribe", {
       key: args.clientId,
     });
     if (!limit.ok) {
@@ -143,7 +141,6 @@ export const subscribe = mutation({
     }
     await ctx.db.insert("pushSubscriptions", {
       endpoint: args.endpoint,
-      missedCount: 0,
       ...fields,
     });
     return "subscribed";
@@ -193,9 +190,8 @@ export const unsubscribe = mutation({
 });
 
 /**
- * La grille du jour est finie sur cet appareil : pas de rappel aujourd'hui,
- * et le compte des rappels sans partie repart de zéro. Langue et fuseau suivent
- * l'appareil.
+ * La grille du jour est finie sur cet appareil : pas de rappel aujourd'hui.
+ * Langue et fuseau suivent l'appareil.
  * Rend `false` si l'abonnement n'existe plus (supprimé par le serveur).
  */
 export const markFinished = mutation({
@@ -225,7 +221,6 @@ export const markFinished = mutation({
     const moved = existing.timeZone !== args.timeZone;
     await ctx.db.patch(existing._id, {
       lastFinishedDate,
-      missedCount: 0,
       locale: args.locale,
       timeZone: args.timeZone,
       ...(moved && {
@@ -271,7 +266,6 @@ export const claimDueReminders = internalMutation({
     const gridNumber = grid ? getGridNumberForDate(grid.date) : null;
 
     const sends: Array<typeof reminderSendValidator.type> = [];
-    let expired = 0;
     for (const subscription of due) {
       const nextSendAt = nextReminderAt(
         now,
@@ -286,11 +280,6 @@ export const claimDueReminders = internalMutation({
         await ctx.db.patch(subscription._id, { nextSendAt });
         continue;
       }
-      if (subscription.missedCount >= MAX_MISSED_REMINDERS) {
-        await ctx.db.delete(subscription._id);
-        expired += 1;
-        continue;
-      }
       const { template, title, body } = buildReminder(subscription.locale, {
         // L'heure prévue, pas celle du cron : à 23 h, il passe parfois minuit.
         localDate: localDateAt(subscription.nextSendAt, subscription.timeZone),
@@ -298,7 +287,7 @@ export const claimDueReminders = internalMutation({
       });
       await ctx.db.patch(subscription._id, {
         nextSendAt,
-        missedCount: subscription.missedCount + 1,
+        missedCount: undefined,
       });
       sends.push({
         endpoint: subscription.endpoint,
@@ -310,9 +299,6 @@ export const claimDueReminders = internalMutation({
           url: `/${subscription.locale}?from=reminder&template=${template}`,
         }),
       });
-    }
-    if (expired > 0) {
-      await addHealthCounts(ctx, { subscriptionsExpired: expired });
     }
     return { sends, more: due.length === CLAIM_BATCH };
   },

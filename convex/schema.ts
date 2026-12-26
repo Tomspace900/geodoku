@@ -101,7 +101,7 @@ export default defineSchema({
   // Surveillance (`server_health_hourly`) : refus du rate limiter par heure UTC
   // ("YYYY-MM-DDTHH"), et la répartition vue au passage précédent du cron.
   // Rappels (#194) : envoyés, échoués, abonnements expirés (refus du service
-  // de push, ou 14 rappels sans partie finie).
+  // de push).
   healthCounters: defineTable({
     hour: v.string(),
     rateLimited: v.number(),
@@ -137,8 +137,7 @@ export default defineSchema({
   // compte ni à la partie. `endpoint` est l'adresse fournie par le service de
   // push (Apple, Google, Mozilla) et sert de clé. L'heure est locale, avec son
   // fuseau IANA (l'heure d'été suit) ; `nextSendAt` en dérive après chaque
-  // passage du cron. Supprimé au désabonnement, au refus du service de push,
-  // ou après 14 rappels de suite sans partie finie.
+  // passage du cron. Supprimé au désabonnement ou au refus du service de push.
   pushSubscriptions: defineTable({
     endpoint: v.string(),
     p256dh: v.string(),
@@ -147,7 +146,9 @@ export default defineSchema({
     timeZone: v.string(),
     hour: v.number(),
     lastFinishedDate: v.optional(v.string()),
-    missedCount: v.number(),
+    // Ancien compte des rappels sans partie : plus écrit, effacé à l'envoi
+    // suivant. À retirer une fois les abonnements de develop passés.
+    missedCount: v.optional(v.number()),
     nextSendAt: v.number(),
   })
     .index("by_endpoint", ["endpoint"])
