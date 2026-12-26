@@ -7,6 +7,8 @@
 
 /** Version de `package.json`, injectée au build (`define` de `vite.config.ts`). */
 declare const __APP_VERSION__: string;
+/** Déploiement de la branche `develop`, injecté au build de la même façon. */
+declare const __IS_DEVELOP__: boolean;
 
 interface ImportMetaEnv {
   readonly VITE_CONVEX_URL: string;

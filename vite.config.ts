@@ -4,6 +4,11 @@ import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import {
+  isDevelopBuild,
+  renameAppInHtml,
+  renameManifestFile,
+} from "./scripts/build/developIdentity.ts";
 import { prerender } from "./scripts/build/prerender.ts";
 import { vercelHeadersForHost } from "./scripts/build/vercelHeaders.ts";
 
@@ -56,6 +61,26 @@ function prerenderPages(): Plugin {
   };
 }
 
+const IS_DEVELOP = isDevelopBuild(process.env);
+
+// « Geodoku Dev » sur l'écran d'accueil, pour ne pas confondre develop et prod.
+function developAppName(): Plugin {
+  let manifestPath: string | null = null;
+  return {
+    name: "geodoku-develop-app-name",
+    apply: (_config, { command }) => command === "build" && IS_DEVELOP,
+    configResolved(config) {
+      manifestPath = config.build.ssr
+        ? null
+        : resolve(config.root, config.build.outDir, "site.webmanifest");
+    },
+    transformIndexHtml: renameAppInHtml,
+    closeBundle() {
+      if (manifestPath) renameManifestFile(manifestPath);
+    },
+  };
+}
+
 // Version de l'app (`package.json`), montée à chaque mise en prod (AGENTS.md
 // §11, « Versions ») : elle est donc déjà la bonne sur develop avant la PR.
 const APP_VERSION: string = JSON.parse(
@@ -72,12 +97,18 @@ const PREVIEW_HEADERS = vercelHeadersForHost(
 );
 
 export default defineConfig({
-  plugins: [react(), bundleModuleManifest(), prerenderPages()],
+  plugins: [
+    react(),
+    bundleModuleManifest(),
+    developAppName(),
+    prerenderPages(),
+  ],
   preview: {
     headers: PREVIEW_HEADERS,
   },
   define: {
     __APP_VERSION__: JSON.stringify(APP_VERSION),
+    __IS_DEVELOP__: JSON.stringify(IS_DEVELOP),
   },
   resolve: {
     alias: {
