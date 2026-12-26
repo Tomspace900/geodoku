@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { autoEnableReminder, reminderAvailability } from "../reminderSupport";
+import { reminderAvailability, shouldPromptReminder } from "../reminderSupport";
 
-const INSTALLED = {
+const FIRST_OPEN = {
   displayMode: "standalone" as const,
-  ios: false,
-  alreadyAsked: false,
+  mobile: true,
+  alreadyPrompted: false,
+  offerDismissed: false,
 };
 
 describe("reminderAvailability", () => {
@@ -31,22 +32,17 @@ describe("reminderAvailability", () => {
   });
 });
 
-describe("autoEnableReminder", () => {
-  it("demande tout de suite dans l'app installée sur Android", () => {
-    expect(autoEnableReminder(INSTALLED)).toBe("prompt");
+describe("shouldPromptReminder", () => {
+  it("propose le rappel à la première ouverture de l'app installée", () => {
+    expect(shouldPromptReminder(FIRST_OPEN)).toBe(true);
   });
 
-  it("attend le premier tap sur iOS", () => {
-    expect(autoEnableReminder({ ...INSTALLED, ios: true })).toBe("on_tap");
-  });
-
-  it("ne fait rien dans le navigateur", () => {
-    expect(autoEnableReminder({ ...INSTALLED, displayMode: "browser" })).toBe(
-      null,
-    );
-  });
-
-  it("ne redemande jamais", () => {
-    expect(autoEnableReminder({ ...INSTALLED, alreadyAsked: true })).toBe(null);
+  it.each([
+    ["dans le navigateur", { displayMode: "browser" as const }],
+    ["sur ordinateur", { mobile: false }],
+    ["une seconde fois", { alreadyPrompted: true }],
+    ["après un « Pas maintenant »", { offerDismissed: true }],
+  ])("ne propose rien %s", (_, overrides) => {
+    expect(shouldPromptReminder({ ...FIRST_OPEN, ...overrides })).toBe(false);
   });
 });

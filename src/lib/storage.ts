@@ -85,7 +85,7 @@ export const STORAGE_KEYS = {
    * Demande automatique du rappel déjà faite dans l'app installée (#194) :
    * une seule fois par appareil. localStorage.
    */
-  reminderAutoAsked: "geodoku:reminder-auto-asked",
+  reminderPrompted: "geodoku:reminder-prompted",
   /** Carte « Te rappeler la grille ? » écartée par « Pas maintenant ». localStorage. */
   reminderOfferDismissed: "geodoku:reminder-offer-dismissed",
   /** Token admin — éphémère, sessionStorage. */

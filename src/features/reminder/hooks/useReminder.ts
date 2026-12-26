@@ -8,7 +8,7 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { api } from "../../../../convex/_generated/api";
 import { DEFAULT_REMINDER_HOUR } from "../logic/reminderSchedule";
 import {
-  forgetReminderAutoAsked,
+  forgetReminderPrompted,
   loadReminder,
   type StoredReminder,
 } from "../logic/reminderStorage";
@@ -24,7 +24,7 @@ import {
   reminderAvailability,
 } from "../logic/reminderSupport";
 
-export type ReminderSource = "result_screen" | "stats" | "auto";
+export type ReminderSource = "result_screen" | "stats" | "first_open";
 
 /**
  * Ce que l'écran montre du rappel (#194) :
@@ -62,7 +62,7 @@ export function localTimeZone(): string {
 
 /**
  * `stored` vaut `undefined` tant que l'appareil n'a pas été vérifié : rien ne
- * s'affiche, et la demande automatique attend.
+ * s'affiche, et la proposition de l'app installée attend.
  */
 function viewOf(
   vapidKey: string | null | undefined,
@@ -100,7 +100,7 @@ export function useReminder(source: ReminderSource) {
   // réinstallée sur Android garde le stockage de Chrome mais perd la
   // permission ; des notifications coupées dans les réglages aussi. Un
   // rappel que l'appareil ne recevrait plus est alors oublié (serveur
-  // compris), et la demande automatique de l'app installée peut revenir.
+  // compris), et la proposition de l'app installée peut revenir.
   // Même chose quand le serveur a supprimé l'abonnement (14 rappels sans
   // partie) : on le lui demande dès l'ouverture, sans quoi l'écran annonçait un
   // rappel qui ne partait plus. Hors ligne, on garde ce que dit l'appareil.
@@ -116,7 +116,7 @@ export function useReminder(source: ReminderSource) {
     // Un autre abonnement a pu naître pendant la vérification : on le garde.
     const forget = () => {
       if (loadReminder()?.endpoint !== saved.endpoint) return;
-      forgetReminderAutoAsked();
+      forgetReminderPrompted();
       storeReminder(null);
     };
     import("../pushClient")

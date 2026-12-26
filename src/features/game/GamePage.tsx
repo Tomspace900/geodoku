@@ -19,7 +19,7 @@ import {
   getGridNumberForDate,
   getGridNumberForTodayUtc,
 } from "@/features/game/logic/gridIssue";
-import { useReminderAutoEnable } from "@/features/reminder/hooks/useReminderAutoEnable";
+import { ReminderPrompt } from "@/features/reminder/components/ReminderPrompt";
 import { useReminderFinished } from "@/features/reminder/hooks/useReminderFinished";
 import { useLocale, useT } from "@/i18n/LocaleContext";
 import { focusWithoutVisibleRing } from "@/lib/focus";
@@ -56,10 +56,6 @@ export function GamePage() {
   const isBackendDown = useBackendDownTimeout(isLoading);
   // Rappel quotidien (#194) : pas de rappel aujourd'hui une fois la grille finie.
   useReminderFinished(state.date, hasGrid && state.status !== "playing");
-  // Première ouverture de l'app installée : le rappel s'active de lui-même.
-  useReminderAutoEnable(
-    hasGrid && state.status !== "playing" ? state.date : null,
-  );
   const gridNumber = state.date
     ? getGridNumberForDate(state.date)
     : getGridNumberForTodayUtc();
@@ -154,14 +150,14 @@ export function GamePage() {
   // Lu au premier rendu comme le fait la fenêtre elle-même, pour que la bulle
   // ne passe pas une image avant elle.
   const [howToPlayOpen, setHowToPlayOpen] = useState(shouldAutoOpenHowToPlay);
-  const announcement = useChangelogAnnouncement(
+  const gridInView =
     hasGrid &&
-      state.status === "playing" &&
-      !isLoading &&
-      !isBackendDown &&
-      state.selectedCell === null &&
-      !howToPlayOpen,
-  );
+    state.status === "playing" &&
+    !isLoading &&
+    !isBackendDown &&
+    state.selectedCell === null &&
+    !howToPlayOpen;
+  const announcement = useChangelogAnnouncement(gridInView);
 
   return (
     <div className="min-h-svh bg-surface flex flex-col items-center px-4 py-6">
@@ -288,6 +284,9 @@ export function GamePage() {
       )}
 
       <ConstraintSourceToast toast={sourceToast} />
+
+      {/* L'annonce des nouveautés d'abord, le rappel ensuite. */}
+      <ReminderPrompt ready={gridInView && announcement.active === null} />
 
       {solutionDrawer.target !== null && (
         <SolutionDrawer

@@ -51,15 +51,15 @@ export function dismissReminderOffer(): void {
   safeSet(STORAGE_KEYS.reminderOfferDismissed, "1");
 }
 
-export function wasReminderAutoAsked(): boolean {
-  return safeGet(STORAGE_KEYS.reminderAutoAsked) !== null;
+export function wasReminderPrompted(): boolean {
+  return safeGet(STORAGE_KEYS.reminderPrompted) !== null;
 }
 
-export function markReminderAutoAsked(): void {
-  safeSet(STORAGE_KEYS.reminderAutoAsked, "1");
+export function markReminderPrompted(): void {
+  safeSet(STORAGE_KEYS.reminderPrompted, "1");
 }
 
-/** Rappel perdu par l'appareil (réinstallation) : la demande peut revenir. */
-export function forgetReminderAutoAsked(): void {
-  safeRemove(STORAGE_KEYS.reminderAutoAsked);
+/** Rappel perdu par l'appareil (réinstallation) : la proposition peut revenir. */
+export function forgetReminderPrompted(): void {
+  safeRemove(STORAGE_KEYS.reminderPrompted);
 }

@@ -54,6 +54,7 @@ export function ReminderOffer({
     shownTracked.current = true;
     analytics.capture("reminder_offer_shown", {
       variant: view.kind === "needs_install" ? "install" : "enable",
+      surface: "result_screen",
     });
   }, [analytics, offered, view.kind]);
 
@@ -62,7 +63,9 @@ export function ReminderOffer({
   function dismiss() {
     dismissReminderOffer();
     setDismissed(true);
-    analytics.capture("reminder_offer_dismissed");
+    analytics.capture("reminder_offer_dismissed", {
+      surface: "result_screen",
+    });
   }
 
   async function handleEnable() {

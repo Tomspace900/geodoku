@@ -539,13 +539,14 @@ export const fr = {
     resultEntry: "Ajouter Geodoku à ton écran d'accueil",
     title: "Installer Geodoku",
     subtitle: "Une icône sur ton écran d'accueil, la grille du jour en un tap.",
-    iosShareTitle: "Ouvre le menu Partager",
-    iosShareBody: "Derrière l'icône «\u00A0≡\u00A0» ou «\u00A0⋮\u00A0».",
+    browserMenuTitle: "Ouvre le menu du navigateur",
+    iosMenuBody: "Souvent l'icône «\u00A0≡\u00A0» ou «\u00A0⋮\u00A0».",
+    iosShareTitle: "Choisis «\u00A0Partager\u00A0»",
+    iosShareBody: "Le bouton est parfois visible sans ouvrir le menu.",
     iosAddTitle: "Choisis «\u00A0Sur l'écran d'accueil\u00A0»",
     iosAddBody: "Il faut parfois faire défiler le menu.",
     iosConfirmTitle: "Confirme",
     confirmBody: "Geodoku s'ouvre ensuite depuis son icône, comme une app.",
-    androidMenuTitle: "Ouvre le menu du navigateur",
     androidMenuBody: "Souvent l'icône «\u00A0⋮\u00A0».",
     androidInstallTitle: "Choisis «\u00A0Installer l'application\u00A0»",
     androidInstallBody:
@@ -559,6 +560,10 @@ export const fr = {
     offerTitle: "Te rappeler la grille chaque jour\u00A0?",
     offerBody: "Une notification par jour, jamais si tu as déjà joué.",
     offerEnable: "Me le rappeler",
+    promptTitle: "Une dernière chose",
+    promptBody:
+      "Autorise les notifications pour recevoir ta grille chaque jour.",
+    promptContinue: "Continuer",
     offerDismiss: "Pas maintenant",
     offerInstall:
       "Installe l'app sur ton écran d'accueil pour recevoir un rappel chaque jour.",

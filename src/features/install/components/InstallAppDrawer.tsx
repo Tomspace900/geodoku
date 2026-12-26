@@ -19,6 +19,11 @@ export type DrawerGuide = Exclude<InstallGuide, "native">;
 const STEPS: Record<DrawerGuide, readonly IconRule[]> = {
   ios: [
     {
+      icon: EllipsisVertical,
+      titleKey: "install.browserMenuTitle",
+      bodyKey: "install.iosMenuBody",
+    },
+    {
       icon: Share,
       titleKey: "install.iosShareTitle",
       bodyKey: "install.iosShareBody",
@@ -37,7 +42,7 @@ const STEPS: Record<DrawerGuide, readonly IconRule[]> = {
   android: [
     {
       icon: EllipsisVertical,
-      titleKey: "install.androidMenuTitle",
+      titleKey: "install.browserMenuTitle",
       bodyKey: "install.androidMenuBody",
     },
     {

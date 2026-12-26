@@ -6,8 +6,8 @@ import {
 import type { ReminderAvailability } from "./reminderSupport";
 
 /**
- * État du rappel partagé par tous les écrans (#194). L'app installée l'active
- * d'elle-même depuis la grille, ce qui prend une seconde ou deux : un joueur
+ * État du rappel partagé par tous les écrans (#194). L'app installée
+ * l'active depuis la grille, ce qui prend une seconde ou deux : un joueur
  * qui ouvre « Mes stats » entre-temps doit voir l'activation aboutir, et non
  * l'état lu à l'arrivée sur la page.
  */
