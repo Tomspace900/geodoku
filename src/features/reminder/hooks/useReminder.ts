@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useAnalytics } from "@/app/analytics";
 import { getOrCreateClientId } from "@/features/game/logic/clientId";
 import { currentDisplayMode } from "@/features/install/hooks/useInstallHelp";
@@ -8,12 +8,17 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { api } from "../../../../convex/_generated/api";
 import { DEFAULT_REMINDER_HOUR } from "../logic/reminderSchedule";
 import {
-  clearReminder,
   forgetReminderAutoAsked,
   loadReminder,
   type StoredReminder,
-  saveReminder,
 } from "../logic/reminderStorage";
+import {
+  getReminderState,
+  INITIAL_REMINDER_STATE,
+  patchReminderState,
+  storeReminder,
+  subscribeToReminderState,
+} from "../logic/reminderStore";
 import {
   type ReminderAvailability,
   reminderAvailability,
@@ -84,13 +89,11 @@ export function useReminder(source: ReminderSource) {
   const subscribe = useMutation(api.push.subscribe);
   const update = useMutation(api.push.update);
   const unsubscribe = useMutation(api.push.unsubscribe);
-  const [stored, setStored] = useState<StoredReminder | null | undefined>(
-    undefined,
+  const { stored, availability, busy } = useSyncExternalStore(
+    subscribeToReminderState,
+    getReminderState,
+    () => INITIAL_REMINDER_STATE,
   );
-  const [availability, setAvailability] = useState<ReminderAvailability | null>(
-    null,
-  );
-  const [busy, setBusy] = useState(false);
 
   // Lu après le montage : le pré-rendu n'a ni navigateur ni stockage.
   // Le stockage ne suffit pas : l'appareil fait foi. Une app désinstallée puis
@@ -103,30 +106,29 @@ export function useReminder(source: ReminderSource) {
   // rappel qui ne partait plus. Hors ligne, on garde ce que dit l'appareil.
   // biome-ignore lint/correctness/useExhaustiveDependencies: une fois, au montage
   useEffect(() => {
-    let cancelled = false;
     const availability = detectAvailability();
-    setAvailability(availability);
     const saved = loadReminder();
     if (!saved || availability === "needs_install") {
-      setStored(saved);
+      patchReminderState({ availability, stored: saved });
       return;
     }
+    patchReminderState({ availability });
+    // Un autre abonnement a pu naître pendant la vérification : on le garde.
+    const forget = () => {
+      if (loadReminder()?.endpoint !== saved.endpoint) return;
+      forgetReminderAutoAsked();
+      storeReminder(null);
+    };
     import("../pushClient")
       .then(({ hasPushSubscription }) => hasPushSubscription(saved.endpoint))
       .catch(() => false)
       .then((alive) => {
-        if (cancelled) return;
-        const forget = () => {
-          clearReminder();
-          forgetReminderAutoAsked();
-          setStored(null);
-        };
         if (!alive) {
           forget();
           void unsubscribe({ endpoint: saved.endpoint }).catch(() => {});
           return;
         }
-        setStored(saved);
+        patchReminderState({ stored: loadReminder() });
         void update({
           endpoint: saved.endpoint,
           locale,
@@ -134,13 +136,10 @@ export function useReminder(source: ReminderSource) {
           hour: saved.hour,
         })
           .then((known) => {
-            if (!known && !cancelled) forget();
+            if (!known) forget();
           })
           .catch(() => {});
       });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   /**
@@ -149,12 +148,12 @@ export function useReminder(source: ReminderSource) {
    */
   async function enable(finishedDate: string | null): Promise<EnableOutcome> {
     if (!vapidKey) return "failed";
-    setBusy(true);
+    patchReminderState({ busy: true });
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         analytics.capture("reminder_permission_denied", { source, permission });
-        setAvailability(detectAvailability());
+        patchReminderState({ availability: detectAvailability() });
         return "denied";
       }
       const { subscribeToPush } = await import("../pushClient");
@@ -174,22 +173,20 @@ export function useReminder(source: ReminderSource) {
         hour,
         markedDate: finishedDate,
       };
-      saveReminder(next);
-      setStored(next);
+      storeReminder(next);
       analytics.capture("reminder_enabled", { source, hour });
       return "enabled";
     } catch {
       return "failed";
     } finally {
-      setBusy(false);
+      patchReminderState({ busy: false });
     }
   }
 
   async function changeHour(hour: number): Promise<void> {
     if (!stored) return;
     const next = { ...stored, hour };
-    saveReminder(next);
-    setStored(next);
+    storeReminder(next);
     try {
       const alive = await update({
         endpoint: stored.endpoint,
@@ -198,8 +195,7 @@ export function useReminder(source: ReminderSource) {
         hour,
       });
       if (!alive) {
-        clearReminder();
-        setStored(null);
+        storeReminder(null);
       }
     } catch {
       // Hors ligne : l'heure affichée reste, le prochain réglage la renverra.
@@ -208,8 +204,7 @@ export function useReminder(source: ReminderSource) {
 
   async function disable(): Promise<void> {
     if (!stored) return;
-    clearReminder();
-    setStored(null);
+    storeReminder(null);
     analytics.capture("reminder_disabled", { source });
     await Promise.allSettled([
       unsubscribe({ endpoint: stored.endpoint }),

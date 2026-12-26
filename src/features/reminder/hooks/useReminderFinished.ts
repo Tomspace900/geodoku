@@ -2,11 +2,8 @@ import { useMutation } from "convex/react";
 import { useEffect } from "react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { api } from "../../../../convex/_generated/api";
-import {
-  clearReminder,
-  loadReminder,
-  saveReminder,
-} from "../logic/reminderStorage";
+import { loadReminder } from "../logic/reminderStorage";
+import { storeReminder } from "../logic/reminderStore";
 import { localTimeZone } from "./useReminder";
 
 /**
@@ -29,13 +26,16 @@ export function useReminderFinished(date: string | null, finished: boolean) {
       timeZone: localTimeZone(),
     })
       .then((alive) => {
+        // Réglé, coupé ou réabonné pendant l'envoi : l'état du moment prime.
+        const current = loadReminder();
+        if (current?.endpoint !== stored.endpoint) return;
         if (alive) {
-          saveReminder({ ...stored, markedDate: date });
+          storeReminder({ ...current, markedDate: date });
           return;
         }
         // L'abonnement du navigateur reste : inoffensif sans ligne au serveur,
         // et `useReminder` peut être en train de réabonner l'appareil.
-        clearReminder();
+        storeReminder(null);
       })
       .catch(() => {
         // Hors ligne : on réessaiera au prochain chargement de la partie finie.

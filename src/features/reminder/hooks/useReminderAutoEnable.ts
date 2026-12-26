@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { currentDisplayMode } from "@/features/install/hooks/useInstallHelp";
 import { isIos } from "@/features/install/logic/installGuide";
 import {
+  forgetReminderAutoAsked,
   markReminderAutoAsked,
   wasReminderAutoAsked,
 } from "../logic/reminderStorage";
@@ -37,7 +38,11 @@ export function useReminderAutoEnable(finishedDate: string | null) {
 
     const ask = () => {
       markReminderAutoAsked();
-      void enableRef.current(finishedRef.current);
+      void enableRef.current(finishedRef.current).then((outcome) => {
+        // Panne (réseau, service de push) : on réessaiera à la prochaine
+        // ouverture. Un refus du joueur, lui, est définitif.
+        if (outcome === "failed") forgetReminderAutoAsked();
+      });
     };
     if (plan === "prompt") {
       ask();
