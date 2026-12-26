@@ -1,10 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
-  reminderTemplateValidator,
-  reminderThemesValidator,
-} from "./pushValidators";
-import {
   reportCategoryValidator,
   reportStatusValidator,
   reportTargetValidator,
@@ -151,22 +147,11 @@ export default defineSchema({
     timeZone: v.string(),
     hour: v.number(),
     lastFinishedDate: v.optional(v.string()),
-    themes: v.optional(reminderThemesValidator),
-    lastTemplate: v.optional(reminderTemplateValidator),
     missedCount: v.number(),
     nextSendAt: v.number(),
   })
     .index("by_endpoint", ["endpoint"])
     .index("by_next_send_at", ["nextSendAt"]),
-
-  // Contraintes du jour jamais sorties avant, calculées au premier envoi du
-  // jour (#194) : un cache d'une ligne, pour ne pas relire toutes les grilles
-  // passées à chaque passage du cron.
-  reminderDay: defineTable({
-    key: v.literal("singleton"),
-    date: v.string(),
-    newConstraintIds: v.array(v.string()),
-  }).index("by_key", ["key"]),
 
   // Alertes déjà envoyées par e-mail (une grille manquante, par date), pour
   // n'en envoyer qu'une par événement. Clé lisible : `missing-grid:2026-11-18`.

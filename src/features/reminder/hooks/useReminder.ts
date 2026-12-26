@@ -154,7 +154,6 @@ export function useReminder(source: ReminderSource) {
       const next: StoredReminder = {
         endpoint: keys.endpoint,
         hour,
-        themes: loadReminder()?.themes ?? null,
         markedDate: finishedDate,
       };
       saveReminder(next);

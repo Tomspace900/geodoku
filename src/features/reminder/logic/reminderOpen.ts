@@ -2,7 +2,7 @@ import { REMINDER_TEMPLATES, type ReminderTemplate } from "./reminderMessage";
 
 /**
  * Ouverture depuis un rappel (#194) : le service worker ouvre
- * `/fr?from=reminder&template=strong`. On lit le modèle pour la mesure, puis
+ * `/fr?from=reminder&template=holiday`. On lit le modèle pour la mesure, puis
  * on rend l'adresse propre. Module pur : rend le modèle (ou `null`) et
  * l'adresse sans ces paramètres.
  */

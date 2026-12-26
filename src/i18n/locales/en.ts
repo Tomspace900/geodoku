@@ -123,7 +123,7 @@ export const en = {
     dataReminderName: "Daily reminder (optional)",
     dataReminderWhere: "Server (Ireland, EU)",
     dataReminderWhy:
-      "Notification address from Apple, Google, Mozilla or Microsoft, time and time zone, language, last finished game, three themes and their share",
+      "Notification address from Apple, Google, Mozilla or Microsoft, time and time zone, language, last finished game",
     dataReminderRetention: "Until turned off, or 14 reminders without a game",
     dataUsageName: "Usage metrics",
     dataUsageWhere: "Server (EU) + local ID",

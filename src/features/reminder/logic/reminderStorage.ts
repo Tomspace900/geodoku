@@ -1,5 +1,4 @@
 import { STORAGE_KEYS, safeGet, safeRemove, safeSet } from "@/lib/storage";
-import type { ReminderThemes, ThemeShare } from "./reminderMessage";
 import { isReminderHour } from "./reminderSchedule";
 
 /**
@@ -10,43 +9,18 @@ import { isReminderHour } from "./reminderSchedule";
 export type StoredReminder = {
   endpoint: string;
   hour: number;
-  themes: ReminderThemes | null;
   /** Dernière grille du jour signalée finie au serveur. */
   markedDate: string | null;
 };
 
-function sanitizeShare(value: unknown): ThemeShare | null {
-  if (typeof value !== "object" || value === null) return null;
-  const { theme, rate } = value as Record<string, unknown>;
-  // Le serveur refuse une thématique inconnue : la liste reste hors du
-  // chargement initial, où cette lecture a lieu (carte du rappel).
-  if (typeof theme !== "string") return null;
-  if (typeof rate !== "number" || !(rate >= 0 && rate <= 1)) return null;
-  return { theme: theme as ThemeShare["theme"], rate };
-}
-
-function sanitizeThemes(value: unknown): ReminderThemes | null {
-  if (typeof value !== "object" || value === null) return null;
-  const { strong, weak } = value as Record<string, unknown>;
-  if (!Array.isArray(strong)) return null;
-  return {
-    strong: strong.map(sanitizeShare).filter((s): s is ThemeShare => !!s),
-    weak: sanitizeShare(weak),
-  };
-}
-
 export function sanitizeReminder(value: unknown): StoredReminder | null {
   if (typeof value !== "object" || value === null) return null;
-  const { endpoint, hour, themes, markedDate } = value as Record<
-    string,
-    unknown
-  >;
+  const { endpoint, hour, markedDate } = value as Record<string, unknown>;
   if (typeof endpoint !== "string" || endpoint.length === 0) return null;
   if (typeof hour !== "number" || !isReminderHour(hour)) return null;
   return {
     endpoint,
     hour,
-    themes: sanitizeThemes(themes),
     markedDate: typeof markedDate === "string" ? markedDate : null,
   };
 }
@@ -67,17 +41,6 @@ export function saveReminder(reminder: StoredReminder): void {
 
 export function clearReminder(): void {
   safeRemove(STORAGE_KEYS.reminder);
-}
-
-/**
- * Thématiques classées par « Mes stats » : gardées pour le prochain envoi au
- * serveur, avec la partie finie. Rien sans abonnement.
- */
-export function rememberReminderThemes(themes: ReminderThemes | null): void {
-  const stored = loadReminder();
-  if (!stored) return;
-  if (JSON.stringify(stored.themes) === JSON.stringify(themes)) return;
-  saveReminder({ ...stored, themes });
 }
 
 export function isReminderOfferDismissed(): boolean {

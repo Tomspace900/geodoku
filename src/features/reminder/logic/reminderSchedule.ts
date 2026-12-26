@@ -66,6 +66,12 @@ function wallTime(
   };
 }
 
+/** Date locale (`YYYY-MM-DD`) d'un instant : le jour qu'il est chez le joueur. */
+export function localDateAt(instant: number, timeZone: string): string {
+  const { year, month, day } = wallTime(instant, timeZone);
+  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
+}
+
 /**
  * UTC instant of a local wall time. Two passes on the offset cover DST
  * changes; a wall time skipped by a spring-forward lands an hour later.

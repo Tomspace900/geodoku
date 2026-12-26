@@ -41,7 +41,6 @@ import type * as lib_poolReconciliation from "../lib/poolReconciliation.js";
 import type * as poolOperations from "../poolOperations.js";
 import type * as push from "../push.js";
 import type * as pushSend from "../pushSend.js";
-import type * as pushValidators from "../pushValidators.js";
 import type * as rateLimit from "../rateLimit.js";
 import type * as reportValidators from "../reportValidators.js";
 import type * as reports from "../reports.js";
@@ -90,7 +89,6 @@ declare const fullApi: ApiFromModules<{
   poolOperations: typeof poolOperations;
   push: typeof push;
   pushSend: typeof pushSend;
-  pushValidators: typeof pushValidators;
   rateLimit: typeof rateLimit;
   reportValidators: typeof reportValidators;
   reports: typeof reports;

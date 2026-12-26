@@ -3,7 +3,8 @@
 
 import rateLimiterTest from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { getGridNumberForDate } from "../src/features/game/logic/gridIssue";
 import { api, internal } from "./_generated/api";
 import { daysAgoUTC, todayUTC } from "./lib/dates";
 import { MAX_MISSED_REMINDERS } from "./push";
@@ -115,6 +116,7 @@ describe("push.claimDueReminders", () => {
       {},
     );
     expect(JSON.parse(sends[0].payload)).toMatchObject({
+      body: `La grille #${getGridNumberForDate(todayUTC())} t'attend`,
       url: expect.stringMatching(/^\/fr\?from=reminder&template=/),
     });
   });
@@ -161,22 +163,32 @@ describe("push.claimDueReminders", () => {
     expect(remaining).toEqual([]);
   });
 
-  it("annonce une contrainte qui n'était jamais sortie", async () => {
-    const backend = createBackend();
-    await seedGrid(
-      backend,
-      daysAgoUTC(1),
-      ["continent_asia", "continent_africa", "continent_europe"],
-      ["flag_has_star", "density_high", "water_island"],
-    );
-    await seedGrid(backend, todayUTC());
-    await subscribe(backend);
-    await makeDue(backend);
-    const { sends } = await backend.mutation(
-      internal.push.claimDueReminders,
-      {},
-    );
-    expect(JSON.parse(sends[0].payload).template).toBe("new_constraint");
+  it("garde la date locale prévue quand le cron passe après minuit", async () => {
+    vi.useFakeTimers();
+    try {
+      // 23 h à New York le 24 décembre ; le cron passe à minuit et quart.
+      const scheduled = Date.UTC(2027, 11, 25, 4);
+      vi.setSystemTime(scheduled + 75 * 60 * 1000);
+      const backend = createBackend();
+      await seedGrid(backend, "2027-12-25");
+      await subscribe(backend);
+      await backend.run(async (ctx) => {
+        const row = await ctx.db.query("pushSubscriptions").first();
+        if (row) {
+          await ctx.db.patch(row._id, {
+            timeZone: "America/New_York",
+            nextSendAt: scheduled,
+          });
+        }
+      });
+      const { sends } = await backend.mutation(
+        internal.push.claimDueReminders,
+        {},
+      );
+      expect(JSON.parse(sends[0].payload).title).not.toBe("Joyeux Noël\u00A0!");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -191,7 +203,6 @@ describe("push.markFinished", () => {
     await backend.mutation(api.push.markFinished, {
       endpoint: ENDPOINT,
       date: todayUTC(),
-      themes: null,
       locale: "fr",
       timeZone: "Europe/Paris",
     });
@@ -207,7 +218,6 @@ describe("push.markFinished", () => {
       await backend.mutation(api.push.markFinished, {
         endpoint: ENDPOINT,
         date: todayUTC(),
-        themes: null,
         locale: "fr",
         timeZone: "Europe/Paris",
       }),

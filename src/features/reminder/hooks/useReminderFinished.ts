@@ -25,7 +25,6 @@ export function useReminderFinished(date: string | null, finished: boolean) {
     markFinished({
       endpoint: stored.endpoint,
       date,
-      themes: stored.themes,
       locale,
       timeZone: localTimeZone(),
     })

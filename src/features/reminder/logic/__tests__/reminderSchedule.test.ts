@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatReminderHour,
   isValidTimeZone,
+  localDateAt,
   nextReminderAt,
 } from "../reminderSchedule";
 
@@ -67,5 +68,13 @@ describe("formatReminderHour", () => {
   it("écrit l'heure à la française", () => {
     // L'espace varie selon la version d'ICU (insécable ou fine).
     expect(formatReminderHour("fr", 14).replace(/\s/g, " ")).toBe("14 h");
+  });
+});
+
+describe("localDateAt", () => {
+  it("rend le jour qu'il est chez le joueur, pas en UTC", () => {
+    expect(localDateAt(Date.UTC(2027, 11, 26, 1), "America/New_York")).toBe(
+      "2027-12-25",
+    );
   });
 });

@@ -127,7 +127,7 @@ export const fr = {
     dataReminderName: "Rappel quotidien (facultatif)",
     dataReminderWhere: "Serveur (Irlande, UE)",
     dataReminderWhy:
-      "Adresse de notification fournie par Apple, Google, Mozilla ou Microsoft, heure et fuseau, langue, dernière partie finie, trois thématiques et leur part",
+      "Adresse de notification fournie par Apple, Google, Mozilla ou Microsoft, heure et fuseau, langue, dernière partie finie",
     dataReminderRetention: "Jusqu'à la coupure, ou 14 rappels sans partie",
     dataUsageName: "Mesure d'usage",
     dataUsageWhere: "Serveur (UE) + ID local",
