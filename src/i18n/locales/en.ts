@@ -162,7 +162,13 @@ export const en = {
       statsCta: "View my stats",
       accountCta: "Create an account",
     },
+    install: {
+      title: "Geodoku now installs on your phone",
+    },
     entries: {
+      appTitle: "Geodoku on your home screen",
+      appBody:
+        "Several of you asked for a real app: you can now install Geodoku on your phone, with its own icon, from the link at the bottom of the page. And so you don't miss the daily grid, turn on the reminder: one notification a day, at noon or whenever you like.",
       reportTitle: "Report a mistake, and a month of practice",
       reportBody:
         "Doubt an answer? A small update that now lets you report a mistake from a cell of the solution grid, by clicking the little flag. Or a general bug, straight from the bottom of the page. I've also opened practice to the last 30 days, up from 7.",
@@ -524,6 +530,11 @@ export const en = {
   },
   install: {
     footerEntry: "Get the app",
+    welcomeTitle: "Welcome to the app",
+    welcomeBody: "Each day, it lets you know when your grid is ready.",
+    accountTitle: "Already have an account?",
+    accountBody: "Sign in to get your games and stats back.",
+    accountSignIn: "Sign in",
     resultEntry: "Add Geodoku to your home screen",
     title: "Install Geodoku",
     subtitle: "An icon on your home screen, today's grid in one tap.",
@@ -547,9 +558,6 @@ export const en = {
     offerTitle: "Get a reminder for each day's grid?",
     offerBody: "One notification a day, never once you've played.",
     offerEnable: "Remind me",
-    promptTitle: "One last thing",
-    promptBody: "Allow notifications to get your grid every day.",
-    promptContinue: "Continue",
     offerDismiss: "Not now",
     offerInstall: "Add the app to your home screen to get a reminder each day.",
     offerInstallCta: "Get the app",

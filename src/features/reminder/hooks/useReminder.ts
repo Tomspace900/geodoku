@@ -104,8 +104,7 @@ export function useReminder(source: ReminderSource) {
   // Même chose quand le serveur a supprimé l'abonnement (14 rappels sans
   // partie) : on le lui demande dès l'ouverture, sans quoi l'écran annonçait un
   // rappel qui ne partait plus. Hors ligne, on garde ce que dit l'appareil.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: une fois, au montage
-  useEffect(() => {
+  function checkDevice() {
     const availability = detectAvailability();
     const saved = loadReminder();
     if (!saved || availability === "needs_install") {
@@ -140,6 +139,18 @@ export function useReminder(source: ReminderSource) {
           })
           .catch(() => {});
       });
+  }
+
+  // Au retour dans l'app aussi : le joueur revient peut-être des réglages du
+  // téléphone, où il a autorisé ou coupé les notifications.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: une fois, au montage
+  useEffect(() => {
+    checkDevice();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") checkDevice();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   /**

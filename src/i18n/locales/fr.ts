@@ -166,7 +166,13 @@ export const fr = {
       statsCta: "Voir mes stats",
       accountCta: "Créer un compte",
     },
+    install: {
+      title: "Geodoku s'installe sur ton téléphone",
+    },
     entries: {
+      appTitle: "Geodoku sur ton écran d'accueil",
+      appBody:
+        "Plusieurs d'entre vous voulaient une vraie app\u00A0: tu peux maintenant installer Geodoku sur ton téléphone, avec son icône, depuis le lien en bas de page. Et pour ne plus oublier la grille du jour, active le rappel\u00A0: une notification par jour, à midi ou à l'heure que tu veux.",
       reportTitle: "Signaler une erreur et un mois d'entraînement",
       reportBody:
         "Un doute sur une réponse\u00A0? Une petite mise à jour qui te permet maintenant de signaler une erreur depuis une case de la grille solution, en cliquant sur le petit drapeau. Ou bien un bug global directement depuis le bas de page. J'ai aussi ouvert l'entraînement aux 30 derniers jours, contre 7 avant.",
@@ -536,6 +542,11 @@ export const fr = {
   },
   install: {
     footerEntry: "Installer l'app",
+    welcomeTitle: "Bienvenue dans l'app",
+    welcomeBody: "Chaque jour, elle te prévient quand ta grille est prête.",
+    accountTitle: "Déjà un compte\u00A0?",
+    accountBody: "Connecte-toi pour retrouver tes parties et tes stats.",
+    accountSignIn: "Me connecter",
     resultEntry: "Ajouter Geodoku à ton écran d'accueil",
     title: "Installer Geodoku",
     subtitle: "Une icône sur ton écran d'accueil, la grille du jour en un tap.",
@@ -560,10 +571,6 @@ export const fr = {
     offerTitle: "Te rappeler la grille chaque jour\u00A0?",
     offerBody: "Une notification par jour, jamais si tu as déjà joué.",
     offerEnable: "Me le rappeler",
-    promptTitle: "Une dernière chose",
-    promptBody:
-      "Autorise les notifications pour recevoir ta grille chaque jour.",
-    promptContinue: "Continuer",
     offerDismiss: "Pas maintenant",
     offerInstall:
       "Installe l'app sur ton écran d'accueil pour recevoir un rappel chaque jour.",

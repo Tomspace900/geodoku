@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useAnalytics } from "@/app/analytics";
 import { useAccount } from "@/features/account/AccountContext";
+import { useInstallGuide } from "@/features/install/hooks/useInstallHelp";
 import {
   type ChangelogEntry,
   getPendingAnnouncement,
 } from "@/features/legal/logic/changelog";
 import { STORAGE_KEYS, safeGet, safeSet } from "@/lib/storage";
+import { hasPlayedBefore } from "../logic/returningPlayer";
 
 export type AnnouncementCloseAction = "dismiss" | "cta" | "account" | "target";
 
@@ -26,10 +28,20 @@ export function useChangelogAnnouncement(enabled: boolean) {
 
   // Une annonce qui invite à créer un compte attend de savoir que le joueur
   // n'en a pas, et ne s'affiche jamais à un joueur connecté.
+  const announcement = pending?.announcement;
   const waitsForAnonymous =
-    pending?.announcement?.accountCtaLabel !== undefined &&
+    announcement?.kind === "spotlight" &&
+    announcement.accountCtaLabel !== undefined &&
     accountStatus !== "anonymous";
-  const active = enabled && !waitsForAnonymous ? pending : null;
+  // Rien à installer sur ordinateur, dans l'app installée, ni depuis le
+  // navigateur intégré d'une autre app.
+  const installGuide = useInstallGuide();
+  const [returning] = useState(hasPlayedBefore);
+  const cannotInstall =
+    announcement?.kind === "install" &&
+    (installGuide === null || installGuide === "in_app" || !returning);
+  const active =
+    enabled && !waitsForAnonymous && !cannotInstall ? pending : null;
 
   useEffect(() => {
     if (!active?.announcement || shownCapturedRef.current) return;

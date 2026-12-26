@@ -25,7 +25,9 @@ export function Header({ lives, date, gridNumber, spotlight = null }: Props) {
   const t = useT();
 
   const dateLabel = formatGridDateLabel(date, locale);
-  const statsSpotlit = spotlight?.entry.announcement?.target === "stats";
+  const announcement = spotlight?.entry.announcement;
+  const statsSpotlit =
+    announcement?.kind === "spotlight" && announcement.target === "stats";
 
   const eyebrow = dateLabel ? (
     <>

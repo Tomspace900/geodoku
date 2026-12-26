@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { currentDisplayMode } from "@/features/install/hooks/useInstallHelp";
 import { useT } from "@/i18n/LocaleContext";
 import { STORAGE_KEYS, safeGet, safeSet } from "@/lib/storage";
 import { hasPlayedBefore } from "../logic/returningPlayer";
@@ -45,9 +46,13 @@ export const HOW_TO_PLAY_RULES: readonly IconRule[] = [
  * « Comment jouer » s'ouvre seul à l'arrivée tant que « Ne plus afficher »
  * n'est pas coché. Un joueur qui n'a jamais touché la case mais a déjà joué un
  * jour passé connaît les règles : la case se coche pour lui, et l'annonce des
- * nouveautés passe sans attendre.
+ * nouveautés passe sans attendre. Jamais dans l'app installée : sur iOS elle
+ * démarre sans les parties de Safari, et le joueur y a sa propre bienvenue.
  */
 export function shouldAutoOpenHowToPlay(): boolean {
+  if (!import.meta.env.SSR && currentDisplayMode() === "standalone") {
+    return false;
+  }
   const stored = safeGet(STORAGE_KEYS.howToPlay);
   if (stored !== null) return stored !== "false";
   if (!hasPlayedBefore()) return true;

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect } from "react";
 import { Link } from "react-router";
 import { Eyebrow } from "@/components/editorial/Eyebrow";
 import { Button } from "@/components/ui/button";
-import { OPEN_ACCOUNT_STATE } from "@/features/account/logic/openAccount";
+import { openAccountState } from "@/features/account/logic/openAccount";
 import type { AnnouncementCloseAction } from "@/features/game/hooks/useChangelogAnnouncement";
 import type {
   ChangelogEntry,
@@ -31,10 +31,9 @@ type Props = {
 export function ChangelogSpotlight({ target, spotlight, children }: Props) {
   const { localizedPath } = useLocale();
   const t = useT();
+  const current = spotlight?.entry.announcement;
   const announcement =
-    spotlight?.entry.announcement?.target === target
-      ? spotlight.entry.announcement
-      : null;
+    current?.kind === "spotlight" && current.target === target ? current : null;
   const onDismiss = spotlight?.onDismiss;
 
   useEffect(() => {
@@ -96,7 +95,7 @@ export function ChangelogSpotlight({ target, spotlight, children }: Props) {
                   <Button asChild size="sm" className="flex-1 text-xs">
                     <Link
                       to={localizedPath("/stats")}
-                      state={OPEN_ACCOUNT_STATE}
+                      state={openAccountState("spotlight")}
                       onClick={() => spotlight.onDismiss("account")}
                     >
                       {t(announcement.accountCtaLabel)}
