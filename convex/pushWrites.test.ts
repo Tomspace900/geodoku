@@ -192,6 +192,44 @@ describe("push.claimDueReminders", () => {
   });
 });
 
+describe("push.update", () => {
+  const SETTINGS = {
+    endpoint: ENDPOINT,
+    locale: "fr" as const,
+    timeZone: "Europe/Paris",
+    hour: 14,
+  };
+
+  async function nextSendAt(backend: Backend) {
+    return backend.run(
+      async (ctx) =>
+        (await ctx.db.query("pushSubscriptions").first())?.nextSendAt,
+    );
+  }
+
+  it("ne décale pas le prochain rappel quand rien ne change", async () => {
+    const backend = createBackend();
+    await subscribe(backend);
+    await makeDue(backend);
+    const before = await nextSendAt(backend);
+    await backend.mutation(api.push.update, SETTINGS);
+    expect(await nextSendAt(backend)).toBe(before);
+  });
+
+  it("recalcule le prochain rappel à la nouvelle heure", async () => {
+    const backend = createBackend();
+    await subscribe(backend);
+    await makeDue(backend);
+    await backend.mutation(api.push.update, { ...SETTINGS, hour: 15 });
+    expect(await nextSendAt(backend)).toBeGreaterThan(Date.now());
+  });
+
+  it("dit au client que l'abonnement n'existe plus", async () => {
+    const backend = createBackend();
+    expect(await backend.mutation(api.push.update, SETTINGS)).toBe(false);
+  });
+});
+
 describe("push.markFinished", () => {
   it("remet à zéro les rappels sans partie", async () => {
     const backend = createBackend();

@@ -150,7 +150,11 @@ export const subscribe = mutation({
   },
 });
 
-/** Nouvelle heure, ou nouvelle langue. Rend `false` si l'abonnement n'existe plus. */
+/**
+ * Nouvelle heure, langue ou fuseau. Appelée aussi à chaque ouverture, pour
+ * savoir si l'abonnement existe encore (`false` sinon) : elle n'écrit alors rien
+ * et ne décale pas un rappel sur le point de partir.
+ */
 export const update = mutation({
   args: {
     endpoint: v.string(),
@@ -163,11 +167,16 @@ export const update = mutation({
     assertSchedule(args.timeZone, args.hour);
     const existing = await findSubscription(ctx, args.endpoint);
     if (!existing) return false;
+    const rescheduled =
+      existing.timeZone !== args.timeZone || existing.hour !== args.hour;
+    if (!rescheduled && existing.locale === args.locale) return true;
     await ctx.db.patch(existing._id, {
       locale: args.locale,
       timeZone: args.timeZone,
       hour: args.hour,
-      nextSendAt: nextReminderAt(Date.now(), args.timeZone, args.hour),
+      ...(rescheduled && {
+        nextSendAt: nextReminderAt(Date.now(), args.timeZone, args.hour),
+      }),
     });
     return true;
   },

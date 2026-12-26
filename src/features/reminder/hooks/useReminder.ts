@@ -98,6 +98,9 @@ export function useReminder(source: ReminderSource) {
   // permission ; des notifications coupées dans les réglages aussi. Un
   // rappel que l'appareil ne recevrait plus est alors oublié (serveur
   // compris), et la demande automatique de l'app installée peut revenir.
+  // Même chose quand le serveur a supprimé l'abonnement (14 rappels sans
+  // partie) : on le lui demande dès l'ouverture, sans quoi l'écran annonçait un
+  // rappel qui ne partait plus. Hors ligne, on garde ce que dit l'appareil.
   // biome-ignore lint/correctness/useExhaustiveDependencies: une fois, au montage
   useEffect(() => {
     let cancelled = false;
@@ -113,12 +116,27 @@ export function useReminder(source: ReminderSource) {
       .catch(() => false)
       .then((alive) => {
         if (cancelled) return;
-        if (!alive) {
+        const forget = () => {
           clearReminder();
           forgetReminderAutoAsked();
+          setStored(null);
+        };
+        if (!alive) {
+          forget();
           void unsubscribe({ endpoint: saved.endpoint }).catch(() => {});
+          return;
         }
-        setStored(alive ? saved : null);
+        setStored(saved);
+        void update({
+          endpoint: saved.endpoint,
+          locale,
+          timeZone: localTimeZone(),
+          hour: saved.hour,
+        })
+          .then((known) => {
+            if (!known && !cancelled) forget();
+          })
+          .catch(() => {});
       });
     return () => {
       cancelled = true;

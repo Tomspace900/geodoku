@@ -33,10 +33,9 @@ export function useReminderFinished(date: string | null, finished: boolean) {
           saveReminder({ ...stored, markedDate: date });
           return;
         }
+        // L'abonnement du navigateur reste : inoffensif sans ligne au serveur,
+        // et `useReminder` peut être en train de réabonner l'appareil.
         clearReminder();
-        return import("../pushClient").then(({ unsubscribeFromPush }) =>
-          unsubscribeFromPush(),
-        );
       })
       .catch(() => {
         // Hors ligne : on réessaiera au prochain chargement de la partie finie.
