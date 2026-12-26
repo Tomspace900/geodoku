@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { displayModeOf, type InstallEnv, installGuide } from "../installGuide";
+import {
+  displayModeOf,
+  type InstallEnv,
+  installGuide,
+  isMobileDevice,
+} from "../installGuide";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
@@ -20,6 +25,20 @@ function env(overrides: Partial<InstallEnv>): InstallEnv {
     ...overrides,
   };
 }
+
+describe("isMobileDevice", () => {
+  it("compte un iPad qui se présente en Mac", () => {
+    expect(isMobileDevice({ userAgent: IPAD_AS_MAC, maxTouchPoints: 5 })).toBe(
+      true,
+    );
+  });
+
+  it("écarte un PC à écran tactile", () => {
+    expect(
+      isMobileDevice({ userAgent: WINDOWS_CHROME, maxTouchPoints: 10 }),
+    ).toBe(false);
+  });
+});
 
 describe("installGuide", () => {
   it("iPhone dans le navigateur : marche à suivre iOS", () => {

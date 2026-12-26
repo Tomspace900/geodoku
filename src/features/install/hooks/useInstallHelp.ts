@@ -5,6 +5,7 @@ import {
   displayModeOf,
   type InstallGuide,
   installGuide,
+  isMobileDevice,
 } from "../logic/installGuide";
 
 /** Invite d'installation de Chromium : pas encore dans les types du DOM. */
@@ -44,8 +45,15 @@ export function currentDisplayMode(): DisplayMode {
  *   `preventDefault` : la petite barre d'installation de Chrome reste un chemin
  *   d'installation de plus ;
  * - `app_installed` à l'installation, Chromium seulement.
+ *
+ * Geodoku ne s'installe que sur téléphone et tablette : sur ordinateur, on
+ * retire le manifest avant que Chrome ne le lise, sans quoi il propose
+ * l'installation dans sa barre d'adresse.
  */
 export function watchInstallEvents() {
+  if (!isMobileDevice(navigator)) {
+    document.querySelector('link[rel="manifest"]')?.remove();
+  }
   analytics.register({ display_mode: currentDisplayMode() });
   window.addEventListener("beforeinstallprompt", (event) => {
     deferredPrompt = event as BeforeInstallPromptEvent;

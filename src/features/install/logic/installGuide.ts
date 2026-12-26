@@ -39,13 +39,18 @@ export function isIos({
   );
 }
 
+/** Téléphone ou tablette : les seuls où Geodoku s'installe. */
+export function isMobileDevice(
+  env: Pick<InstallEnv, "userAgent" | "maxTouchPoints">,
+): boolean {
+  return isIos(env) || env.userAgent.includes("Android");
+}
+
 export function installGuide(env: InstallEnv): InstallGuide | null {
   if (env.displayMode === "standalone") return null;
-  const ios = isIos(env);
-  const android = env.userAgent.includes("Android");
-  if (!ios && !android) return null;
+  if (!isMobileDevice(env)) return null;
   if (IN_APP_BROWSER.test(env.userAgent)) return "in_app";
-  if (ios) return "ios";
+  if (isIos(env)) return "ios";
   return env.nativePromptReady ? "native" : "android";
 }
 
