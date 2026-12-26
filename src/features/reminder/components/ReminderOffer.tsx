@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useAnalytics } from "@/app/analytics";
 import { Button } from "@/components/ui/button";
 import { InstallAppEntry } from "@/features/install/components/InstallAppEntry";
+import { currentDisplayMode } from "@/features/install/hooks/useInstallHelp";
 import { useLocale } from "@/i18n/LocaleContext";
 import { type EnableOutcome, useReminder } from "../hooks/useReminder";
 import { formatReminderHour } from "../logic/reminderSchedule";
@@ -107,7 +108,11 @@ export function ReminderOffer({
     <OfferCard title={t("reminder.offerTitle")}>
       <p>
         {outcome === "denied"
-          ? t("reminder.denied")
+          ? t(
+              currentDisplayMode() === "standalone"
+                ? "reminder.deniedInApp"
+                : "reminder.denied",
+            )
           : outcome === "failed"
             ? t("reminder.failed")
             : t("reminder.offerBody")}

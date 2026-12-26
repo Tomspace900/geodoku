@@ -172,7 +172,7 @@ export const fr = {
     entries: {
       appTitle: "Geodoku sur ton écran d'accueil",
       appBody:
-        "Plusieurs d'entre vous voulaient une vraie app\u00A0: tu peux maintenant installer Geodoku sur ton téléphone, avec son icône, depuis le lien en bas de page. Et pour ne plus oublier la grille du jour, active le rappel\u00A0: une notification par jour, à midi ou à l'heure que tu veux.",
+        "Plusieurs d'entre vous voulaient une vraie app\u00A0: tu peux maintenant installer Geodoku sur ton téléphone\u00A0! Plus besoin de passer par ton navigateur, installe-la depuis le lien en bas de page. Tu peux également programmer un rappel quotidien pour ne plus rater la grille du jour\u00A0!",
       reportTitle: "Signaler une erreur et un mois d'entraînement",
       reportBody:
         "Un doute sur une réponse\u00A0? Une petite mise à jour qui te permet maintenant de signaler une erreur depuis une case de la grille solution, en cliquant sur le petit drapeau. Ou bien un bug global directement depuis le bas de page. J'ai aussi ouvert l'entraînement aux 30 derniers jours, contre 7 avant.",
@@ -579,12 +579,16 @@ export const fr = {
       "C'est noté\u00A0: rappel demain vers {hour}. L'heure se change dans «\u00A0Mes stats\u00A0».",
     denied:
       "Notifications refusées. Tu peux les autoriser dans les réglages de ton navigateur.",
+    deniedInApp:
+      "Notifications refusées. Tu peux les autoriser dans les réglages de ton téléphone.",
     failed: "Ça n'a pas marché. Réessaie dans un instant.",
     settingsTitle: "Rappel quotidien",
     settingsEnable: "Activer le rappel",
     settingsDisable: "Couper le rappel",
     settingsDenied:
       "Les notifications sont bloquées pour Geodoku. Autorise-les dans les réglages de ton navigateur, puis reviens ici.",
+    settingsDeniedInApp:
+      "Les notifications sont bloquées pour Geodoku. Autorise-les dans les réglages de ton téléphone, puis reviens ici.",
     settingsInstall:
       "Sur iPhone, le rappel passe par l'app installée sur l'écran d'accueil.",
     earlier: "Une heure plus tôt",

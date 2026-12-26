@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { InstallAppEntry } from "@/features/install/components/InstallAppEntry";
+import { currentDisplayMode } from "@/features/install/hooks/useInstallHelp";
 import { StatsSection } from "@/features/stats/components/StatsSection";
 import { useLocale } from "@/i18n/LocaleContext";
 import { type EnableOutcome, useReminder } from "../hooks/useReminder";
@@ -43,7 +44,11 @@ export function ReminderSettings({
       )}
       {view.kind === "denied" && (
         <p className="text-sm text-on-surface-variant">
-          {t("reminder.settingsDenied")}
+          {t(
+            currentDisplayMode() === "standalone"
+              ? "reminder.settingsDeniedInApp"
+              : "reminder.settingsDenied",
+          )}
         </p>
       )}
       {view.kind === "off" && (
