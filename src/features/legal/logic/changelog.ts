@@ -55,7 +55,7 @@ export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
     id: "app",
     version: "3.2.0",
     kind: "minor",
-    dateYmd: "2026-12-26",
+    dateYmd: "2026-12-27",
     title: "changelog.entries.appTitle",
     body: "changelog.entries.appBody",
     announcement: {
