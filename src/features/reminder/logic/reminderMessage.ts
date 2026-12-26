@@ -43,7 +43,6 @@ const MOVABLE_HOLIDAY_TITLES: Record<MovableHoliday, Title> = {
 
 /** Clé `MM-DD`. */
 const FIXED_HOLIDAY_TITLES: Readonly<Record<string, Title>> = {
-  "01-01": { fr: "Bonne année\u00A0!", en: "Happy New Year!" },
   "02-14": {
     fr: "Joyeuse Saint-Valentin\u00A0!",
     en: "Happy Valentine's Day!",
@@ -55,8 +54,8 @@ const FIXED_HOLIDAY_TITLES: Readonly<Record<string, Title>> = {
   "10-31": { fr: "Joyeux Halloween\u00A0!", en: "Happy Halloween!" },
   "12-25": { fr: "Joyeux Noël\u00A0!", en: "Merry Christmas!" },
   "12-31": {
-    fr: "Dernier tour du monde de l'année",
-    en: "One last trip around the world",
+    fr: "Dernier challenge de l'année",
+    en: "Last challenge of the year",
   },
 };
 
@@ -137,6 +136,13 @@ export const ORDINARY_TITLES: readonly Title[] = [
     fr: "Un peu de monde pour changer",
     en: "A change of scenery in nine picks",
   },
+  { fr: "On joue\u00A0?", en: "Fancy a game?" },
+  { fr: "Neuf cases à remplir", en: "Nine cells to fill" },
+  { fr: "Quels pays aujourd'hui\u00A0?", en: "Which countries today?" },
+  { fr: "Le monde en neuf cases", en: "The world in nine cells" },
+  { fr: "De nouveaux pays à placer", en: "New countries to place" },
+  { fr: "Un nouveau Geodoku est arrivé", en: "A new Geodoku is here" },
+  { fr: "Ton rendez-vous géo", en: "Your geography fix" },
 ];
 
 const BODY: Title = {
@@ -148,6 +154,13 @@ function holidayTitle(date: string): Title | null {
   // Fête mobile d'abord : Pâques passe avant le 1er avril (2029, 2040).
   const movable = movableHolidayOn(date);
   if (movable) return MOVABLE_HOLIDAY_TITLES[movable];
+  if (date.endsWith("-01-01")) {
+    const year = date.slice(0, 4);
+    return {
+      fr: `Bonne année ${year}\u00A0!`,
+      en: `Happy New Year ${year}!`,
+    };
+  }
   return FIXED_HOLIDAY_TITLES[date.slice(5)] ?? null;
 }
 
@@ -180,14 +193,14 @@ function milestoneTitle(gridNumber: number): Title | null {
   }
   if (gridNumber === 1000) {
     return {
-      fr: "1\u00A0000 tours du monde",
-      en: "1,000 trips around the world",
+      fr: "1\u00A0000 jours de Geodoku",
+      en: "1,000 days of Geodoku",
     };
   }
   if (gridNumber % 100 === 0) {
     return {
-      fr: `Déjà ${groupThousands(gridNumber, "\u00A0")} tours du monde`,
-      en: `${groupThousands(gridNumber, ",")} trips around the world`,
+      fr: `Déjà ${groupThousands(gridNumber, "\u00A0")} jours de Geodoku`,
+      en: `${groupThousands(gridNumber, ",")} days of Geodoku`,
     };
   }
   return null;

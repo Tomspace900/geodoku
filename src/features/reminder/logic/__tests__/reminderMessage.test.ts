@@ -33,7 +33,8 @@ describe("buildReminder", () => {
   });
 
   it.each([
-    ["2027-01-01", "Bonne année\u00A0!"],
+    ["2027-01-01", "Bonne année 2027\u00A0!"],
+    ["2027-12-31", "Dernier challenge de l'année"],
     ["2027-02-06", "Bonne année lunaire\u00A0!"],
     ["2027-02-08", "Bon ramadan\u00A0!"],
     ["2030-12-26", "Bon ramadan\u00A0!"],
@@ -54,12 +55,12 @@ describe("buildReminder", () => {
 
   it.each([
     [365, "Un an de Geodoku, déjà"],
-    [400, "Déjà 400 tours du monde"],
+    [400, "Déjà 400 jours de Geodoku"],
     [404, "Erreur 404, aucun pays introuvable"],
     [500, "Cap des 500 atteint"],
     [730, "2 ans de Geodoku, déjà"],
-    [1000, "1\u00A0000 tours du monde"],
-    [1100, "Déjà 1\u00A0100 tours du monde"],
+    [1000, "1\u00A0000 jours de Geodoku"],
+    [1100, "Déjà 1\u00A0100 jours de Geodoku"],
   ])("fête la grille #%i", (gridNumber, title) => {
     expect(titleOn("2027-05-04", gridNumber)).toBe(title);
   });
