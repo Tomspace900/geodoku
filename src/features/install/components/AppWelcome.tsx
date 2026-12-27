@@ -77,7 +77,12 @@ export function AppWelcome({ ready }: { ready: boolean }) {
   function start() {
     markReminderPrompted();
     accountShownAtRef.current = Date.now();
-    setStep(signedInRef.current ? null : "account");
+    if (signedInRef.current) {
+      setStep(null);
+    } else {
+      setStep("account");
+      analytics.capture("account_offer_shown", { surface: "app_welcome" });
+    }
     // La partie est en cours : aucune grille finie à signaler.
     void reminder.enable(null).then((outcome) => {
       // Panne (réseau, service de push) : on reproposera à la prochaine
@@ -99,6 +104,11 @@ export function AppWelcome({ ready }: { ready: boolean }) {
     });
   }
 
+  function skipAccount() {
+    setStep(null);
+    analytics.capture("account_offer_dismissed", { surface: "app_welcome" });
+  }
+
   /** Sortie au clavier : pas un refus, la carte de fin de partie reste. */
   function skip() {
     markReminderPrompted();
@@ -111,7 +121,7 @@ export function AppWelcome({ ready }: { ready: boolean }) {
       <DecisionDialog
         key="account"
         title={t("install.accountTitle")}
-        onEscape={() => setStep(null)}
+        onEscape={skipAccount}
       >
         <WelcomeText>{t("install.accountBody")}</WelcomeText>
         <div className="flex flex-col gap-2">
@@ -124,7 +134,7 @@ export function AppWelcome({ ready }: { ready: boolean }) {
             size="lg"
             className="w-full"
             onClick={() => {
-              if (!isDoubleTap()) setStep(null);
+              if (!isDoubleTap()) skipAccount();
             }}
           >
             {t("changelog.spotlight.later")}
