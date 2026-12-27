@@ -100,6 +100,13 @@ describe("push.subscribe", () => {
     ).rejects.toThrow("Invalid endpoint");
   });
 
+  it("refuse une partie finie dans le futur", async () => {
+    const backend = createBackend();
+    await expect(
+      subscribe(backend, { finishedDate: "2099-01-01" }),
+    ).rejects.toThrow("Invalid date");
+  });
+
   it("refuse une clé qui n'a pas la bonne longueur", async () => {
     const backend = createBackend();
     await expect(

@@ -25,7 +25,7 @@ export function DecisionDialog({
         closeLabel={null}
         aria-describedby={undefined}
         onInteractOutside={(event) => event.preventDefault()}
-        className="w-[calc(100%-2rem)] max-w-sm gap-5 text-center"
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm gap-5 overflow-y-auto text-center [overflow-wrap:anywhere]"
       >
         {visual}
         <DialogTitle className="text-balance font-serif text-xl font-medium leading-snug tracking-normal text-on-surface">

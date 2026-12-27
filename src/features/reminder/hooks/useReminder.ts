@@ -42,7 +42,8 @@ export type ReminderView =
   | { kind: "off" }
   | { kind: "on"; hour: number };
 
-export type EnableOutcome = "enabled" | "denied" | "failed";
+/** `dismissed` : demande du système fermée sans réponse, rien n'est bloqué. */
+export type EnableOutcome = "enabled" | "denied" | "dismissed" | "failed";
 
 export function detectAvailability(): ReminderAvailability {
   return reminderAvailability({
@@ -171,7 +172,7 @@ export function useReminder(source: ReminderSource) {
       if (permission !== "granted") {
         analytics.capture("reminder_permission_denied", { source, permission });
         patchReminderState({ availability: detectAvailability() });
-        return "denied";
+        return permission === "denied" ? "denied" : "dismissed";
       }
       const { subscribeToPush } = await import("../pushClient");
       const keys = await subscribeToPush(vapidKey);
@@ -226,15 +227,14 @@ export function useReminder(source: ReminderSource) {
     if (!stored) return;
     storeReminder(null);
     // Une réactivation attend la fin : le désabonnement du navigateur, encore en
-    // cours, emporterait le nouvel abonnement.
+    // cours, emporterait le nouvel abonnement. Le serveur, lui, peut attendre le
+    // réseau : Convex lui enverra les demandes dans l'ordre.
     patchReminderState({ busy: true });
     analytics.capture("reminder_disabled", { source });
-    await Promise.allSettled([
-      unsubscribe({ endpoint: stored.endpoint }),
-      import("../pushClient").then(({ unsubscribeFromPush }) =>
-        unsubscribeFromPush(),
-      ),
-    ]);
+    void unsubscribe({ endpoint: stored.endpoint }).catch(() => {});
+    await import("../pushClient")
+      .then(({ unsubscribeFromPush }) => unsubscribeFromPush())
+      .catch(() => {});
     patchReminderState({ busy: false });
   }
 

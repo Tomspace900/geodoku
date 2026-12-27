@@ -56,6 +56,8 @@ function assertEndpoint(endpoint: string): void {
   if (
     url.protocol !== "https:" ||
     url.port !== "" ||
+    url.username !== "" ||
+    url.password !== "" ||
     !PUSH_HOSTS.some((host) => host.test(url.hostname))
   ) {
     throw new ConvexError("Invalid endpoint");
@@ -111,7 +113,12 @@ export const subscribe = mutation({
     assertEndpoint(args.endpoint);
     assertKeys(args.p256dh, args.auth);
     assertSchedule(args.timeZone, args.hour);
-    if (args.finishedDate !== null) assertCanonicalDate(args.finishedDate);
+    if (args.finishedDate !== null) {
+      assertCanonicalDate(args.finishedDate);
+      if (args.finishedDate > todayUTC()) {
+        throw new ConvexError("Invalid date");
+      }
+    }
 
     const fields = {
       p256dh: args.p256dh,

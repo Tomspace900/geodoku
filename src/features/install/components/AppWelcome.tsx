@@ -24,6 +24,8 @@ import { isMobileDevice } from "../logic/installGuide";
  */
 let shownThisSession = false;
 
+const DOUBLE_TAP_MS = 500;
+
 /**
  * Bienvenue à la première ouverture de l'app installée (#194), une chose à la
  * fois. D'abord le rappel, annoncé en une phrase : « C'est parti » ouvre la
@@ -46,6 +48,7 @@ export function AppWelcome({ ready }: { ready: boolean }) {
   // Dernier état connu : le compte repasse un instant en « loading » quand il
   // revérifie la session, au retour dans l'app par exemple.
   const signedInRef = useRef(false);
+  const accountShownAtRef = useRef(0);
   if (accountKnown) signedInRef.current = account.status === "signedIn";
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: analytics est stable
@@ -68,9 +71,12 @@ export function AppWelcome({ ready }: { ready: boolean }) {
   }, [ready, accountKnown, kind]);
 
   if (step === null) return null;
+  // Partie finie entre-temps (reprise du compte) : le résultat prend la place.
+  if (step === "welcome" && !ready) return null;
 
   function start() {
     markReminderPrompted();
+    accountShownAtRef.current = Date.now();
     setStep(signedInRef.current ? null : "account");
     // La partie est en cours : aucune grille finie à signaler.
     void reminder.enable(null).then((outcome) => {
@@ -80,7 +86,13 @@ export function AppWelcome({ ready }: { ready: boolean }) {
     });
   }
 
+  /** Le second tap d'un double tap sur « C'est parti » tomberait sur « Plus tard ». */
+  function isDoubleTap() {
+    return Date.now() - accountShownAtRef.current < DOUBLE_TAP_MS;
+  }
+
   function signIn() {
+    if (isDoubleTap()) return;
     setStep(null);
     navigate(localizedPath("/stats"), {
       state: openAccountState("app_welcome"),
@@ -111,7 +123,9 @@ export function AppWelcome({ ready }: { ready: boolean }) {
             variant="ghost"
             size="lg"
             className="w-full"
-            onClick={() => setStep(null)}
+            onClick={() => {
+              if (!isDoubleTap()) setStep(null);
+            }}
           >
             {t("changelog.spotlight.later")}
           </Button>

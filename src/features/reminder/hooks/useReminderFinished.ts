@@ -1,9 +1,14 @@
 import { useMutation } from "convex/react";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { api } from "../../../../convex/_generated/api";
 import { loadReminder } from "../logic/reminderStorage";
-import { storeReminder } from "../logic/reminderStore";
+import {
+  getReminderState,
+  INITIAL_REMINDER_STATE,
+  storeReminder,
+  subscribeToReminderState,
+} from "../logic/reminderStore";
 import { localTimeZone } from "./useReminder";
 
 /**
@@ -14,7 +19,14 @@ import { localTimeZone } from "./useReminder";
 export function useReminderFinished(date: string | null, finished: boolean) {
   const { locale } = useLocale();
   const markFinished = useMutation(api.push.markFinished);
+  // Un rappel activé pendant que la partie se finit compte aussi.
+  const endpoint = useSyncExternalStore(
+    subscribeToReminderState,
+    getReminderState,
+    () => INITIAL_REMINDER_STATE,
+  ).stored?.endpoint;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `endpoint` relance l'effet, qui relit le stockage
   useEffect(() => {
     if (!finished || !date) return;
     const stored = loadReminder();
@@ -40,5 +52,5 @@ export function useReminderFinished(date: string | null, finished: boolean) {
       .catch(() => {
         // Hors ligne : on réessaiera au prochain chargement de la partie finie.
       });
-  }, [date, finished, locale, markFinished]);
+  }, [date, finished, locale, markFinished, endpoint]);
 }

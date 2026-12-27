@@ -155,8 +155,11 @@ export function GamePage() {
   // La proposition de langue s'affiche en bas, par-dessus les tiroirs : elle
   // passe d'abord, et l'annonce se lit ensuite dans la langue choisie.
   const localeSettled = useLocaleSuggestion() === null;
+  // `state.date` : la grille arrive un rendu avant que la partie enregistrée soit
+  // relue, et une partie déjà finie passerait un instant pour « en cours ».
   const gridInView =
     hasGrid &&
+    !!state.date &&
     state.status === "playing" &&
     !isLoading &&
     !isBackendDown &&

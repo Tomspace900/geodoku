@@ -19,6 +19,9 @@ export type InstallPromptOutcome = "accepted" | "dismissed" | "unavailable";
 // Gardée au niveau du module : Chromium la donne une fois, souvent avant le
 // montage de React, et elle ne sert qu'une fois.
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
+// Invite à l'écran : un second tap rejoint la même, sans ouvrir en plus la
+// marche à suivre.
+let pendingPrompt: Promise<InstallPromptOutcome> | null = null;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -67,11 +70,21 @@ export function watchInstallEvents() {
 }
 
 /** Déclenche l'invite native d'Android, si Chromium l'a donnée. */
-export async function promptInstall(): Promise<InstallPromptOutcome> {
+export function promptInstall(): Promise<InstallPromptOutcome> {
+  if (pendingPrompt) return pendingPrompt;
   const prompt = deferredPrompt;
-  if (!prompt) return "unavailable";
+  if (!prompt) return Promise.resolve("unavailable");
   deferredPrompt = null;
-  notify();
+  pendingPrompt = showPrompt(prompt).finally(() => {
+    pendingPrompt = null;
+    notify();
+  });
+  return pendingPrompt;
+}
+
+async function showPrompt(
+  prompt: BeforeInstallPromptEvent,
+): Promise<InstallPromptOutcome> {
   try {
     await prompt.prompt();
     return (await prompt.userChoice).outcome;
@@ -92,7 +105,7 @@ function snapshot(): InstallGuide | null {
     userAgent: navigator.userAgent,
     maxTouchPoints: navigator.maxTouchPoints,
     displayMode: currentDisplayMode(),
-    nativePromptReady: deferredPrompt !== null,
+    nativePromptReady: deferredPrompt !== null || pendingPrompt !== null,
   });
 }
 
