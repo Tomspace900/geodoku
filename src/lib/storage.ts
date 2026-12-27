@@ -76,6 +76,18 @@ export const STORAGE_KEYS = {
    * retour pour compter la connexion (`account_signed_in`). sessionStorage.
    */
   googleSignIn: "geodoku:google-sign-in",
+  /**
+   * Rappel quotidien de cet appareil (#194) : adresse d'abonnement, heure et
+   * dernière grille finie signalée au serveur. localStorage.
+   */
+  reminder: "geodoku:reminder-v1",
+  /**
+   * Bienvenue de l'app installée déjà vue, ou rappel déjà activé (#194) : elle
+   * ne se montre qu'une fois par appareil. localStorage.
+   */
+  reminderPrompted: "geodoku:reminder-prompted",
+  /** Carte « Te rappeler la grille ? » écartée par « Pas maintenant ». localStorage. */
+  reminderOfferDismissed: "geodoku:reminder-offer-dismissed",
   /** Token admin — éphémère, sessionStorage. */
   adminToken: "geodoku:admin-token",
   /** Horodatage du dernier rechargement sur chunk périmé. sessionStorage. */

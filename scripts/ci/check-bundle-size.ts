@@ -127,10 +127,12 @@ const LAZY_ROUTE_MODULES = [
 // de la grille solution, jamais importé statiquement par `src/`. Et posthog-js
 // (#180), chargé par `startAnalytics` après l'événement `load`. Sans jeton
 // PostHog au build, Vite retire tout ce chemin : `pnpm check:bundle` construit
-// donc avec un jeton factice, pour mesurer le bundle que sert la prod.
+// donc avec un jeton factice, pour mesurer le bundle que sert la prod. Et
+// l'abonnement push du rappel (#194), chargé au premier tap sur le rappel.
 const LAZY_FEATURE_MODULES = [
   "/src/features/countries/logic/countrySheetData.ts",
   "/src/app/posthogClient.ts",
+  "/src/features/reminder/pushClient.ts",
 ];
 
 // Les deux listes sont **exhaustives** dans les deux sens : une entrée lazy

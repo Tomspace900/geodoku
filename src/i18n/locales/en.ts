@@ -120,6 +120,11 @@ export const en = {
     dataReportWhere: "Server (Ireland, EU) & my mailbox (OVH, France)",
     dataReportWhy: "Your text, the cell concerned and language, no identifier",
     dataReportRetention: "1 year after handling, 3 years max",
+    dataReminderName: "Daily reminder (optional)",
+    dataReminderWhere: "Server (Ireland, EU)",
+    dataReminderWhy:
+      "Notification address from Apple, Google, Mozilla or Microsoft, time and time zone, language, last finished game",
+    dataReminderRetention: "Until turned off",
     dataUsageName: "Usage metrics",
     dataUsageWhere: "Server (EU) + local ID",
     dataUsageWhy: "Understand the journey (no email or name)",
@@ -157,7 +162,13 @@ export const en = {
       statsCta: "View my stats",
       accountCta: "Create an account",
     },
+    install: {
+      title: "Geodoku now installs on your phone",
+    },
     entries: {
+      appTitle: "Geodoku on your home screen",
+      appBody:
+        "Several of you wanted a real app, and here it is! Install Geodoku on your phone from the link at the bottom of the page and that's it, no need to open your browser anymore. You can also set a daily reminder so you never miss the grid of the day.",
       reportTitle: "Report a mistake, and a month of practice",
       reportBody:
         "Doubt an answer? A small update that now lets you report a mistake from a cell of the solution grid, by clicking the little flag. Or a general bug, straight from the bottom of the page. I've also opened practice to the last 30 days, up from 7.",
@@ -283,7 +294,8 @@ export const en = {
     faqBlockedA:
       "It gets blocked: every country that fits is already placed elsewhere. The game ends when you run out of lives or when no cell can be filled anymore.",
     faqAppQ: "Do I need to install an app?",
-    faqAppA: "No. Geodoku runs in your browser, on phone or computer.",
+    faqAppA:
+      'No. Geodoku runs in your browser, on phone or computer. On a phone, you can also add it to your home screen and open it like an app ("Get the app", at the bottom of the page).',
     faqSourcesQ: "Where do the answers come from?",
     faqSourcesA:
       "From dated public sources such as REST Countries, the CIA World Factbook, the World Bank, the FAO and Wikidata. During a game, tap a constraint to see its own.",
@@ -515,6 +527,58 @@ export const en = {
     deleteCodeSubtitle: "Deletion code",
     deleteFailed: "The deletion didn't go through. Try again.",
     genericError: "That didn't work. Try again in a moment.",
+  },
+  install: {
+    footerEntry: "Get the app",
+    welcomeTitle: "Welcome to the app",
+    welcomeBody: "Each day, it lets you know when your grid is ready.",
+    accountTitle: "Already have an account?",
+    accountBody: "Sign in to get your games and stats back.",
+    accountSignIn: "Sign in",
+    resultEntry: "Add Geodoku to your home screen",
+    title: "Install Geodoku",
+    subtitle: "An icon on your home screen, today's grid in one tap.",
+    browserMenuTitle: "Open the browser menu",
+    iosMenuBody: 'Often the "≡" or "⋮" icon.',
+    iosShareTitle: 'Choose "Share"',
+    iosShareBody: "Sometimes the button shows without opening the menu.",
+    iosAddTitle: 'Choose "Add to Home Screen"',
+    iosAddBody: "You may need to scroll the menu.",
+    iosConfirmTitle: "Confirm",
+    confirmBody: "Geodoku then opens from its icon, like an app.",
+    androidMenuBody: 'Often the "⋮" icon.',
+    androidInstallTitle: 'Choose "Install app"',
+    androidInstallBody: 'Or "Add to Home screen", depending on the browser.',
+    androidConfirmTitle: "Confirm",
+    inAppTitle: "Open this page in your browser first",
+    inAppBody:
+      'The browser built into this app can\'t install Geodoku. Open its "•••" menu, choose "Open in browser", then come back here.',
+  },
+  reminder: {
+    offerTitle: "Get a reminder for each day's grid?",
+    offerBody: "One notification a day, never once you've played.",
+    offerEnable: "Remind me",
+    offerDismiss: "Not now",
+    offerInstall: "Add the app to your home screen to get a reminder each day.",
+    offerInstallCta: "Get the app",
+    enabled:
+      'Done: reminder tomorrow around {hour}. Change the time in "My stats".',
+    denied:
+      "Notifications blocked. You can allow them in your browser settings.",
+    deniedInApp:
+      "Notifications blocked. You can allow them in your phone settings.",
+    failed: "That didn't work. Try again in a moment.",
+    settingsTitle: "Daily reminder",
+    settingsEnable: "Turn on the reminder",
+    settingsDisable: "Turn off the reminder",
+    settingsDenied:
+      "Notifications are blocked for Geodoku. Allow them in your browser settings, then come back here.",
+    settingsDeniedInApp:
+      "Notifications are blocked for Geodoku. Allow them in your phone settings, then come back here.",
+    settingsInstall:
+      "On iPhone, the reminder comes through the app on your home screen.",
+    earlier: "One hour earlier",
+    later: "One hour later",
   },
   report: {
     entryLink: "Report a mistake",

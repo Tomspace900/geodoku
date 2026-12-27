@@ -22,8 +22,12 @@ const PLAYER_TEXT_FILES = [
   "content/sources.ts",
   // L'e-mail du code (#155) : ses textes vivent côté serveur.
   "convex/lib/codeEmail.ts",
+  // Les notifications du rappel (#194), lues seulement par le serveur.
+  "src/features/reminder/logic/reminderMessage.ts",
   "index.html",
-  "public/site.webmanifest",
+  ...readdirSync(join(ROOT, "public"))
+    .filter((name) => name.endsWith(".webmanifest"))
+    .map((name) => join("public", name)),
   ...aboutFiles,
 ];
 

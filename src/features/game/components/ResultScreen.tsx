@@ -1,4 +1,4 @@
-import { Copy, Share2 } from "lucide-react";
+import { Copy, Share2, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAnalytics } from "@/app/analytics";
 import { AccentBar } from "@/components/editorial/AccentBar";
@@ -31,6 +31,8 @@ import {
   shareSiteUrl,
 } from "@/features/game/logic/share";
 import type { CellGuessDistribution, GameState } from "@/features/game/types";
+import { InstallAppEntry } from "@/features/install/components/InstallAppEntry";
+import { ReminderOffer } from "@/features/reminder/components/ReminderOffer";
 import { useLocale, useT } from "@/i18n/LocaleContext";
 import { cn } from "@/lib/utils";
 import { ResultSlides } from "./ResultSlides";
@@ -275,9 +277,27 @@ export function ResultScreen({
         {/* Pas de renvoi vers l'archive ici : la modale sert le résultat du jour
             et son partage. L'accès aux grilles passées est proposé juste
             derrière, sur la vue solution, où le joueur atterrit en fermant. */}
-        <p className="text-center text-xs text-on-surface-variant italic">
-          {t("ui.comeBackTomorrowGrid")}
-        </p>
+        <div className="flex flex-col items-center gap-1.5">
+          <p className="text-center text-xs text-on-surface-variant italic">
+            {t("ui.comeBackTomorrowGrid")}
+          </p>
+          {/* Le joueur vient de finir et pense à demain : le moment de proposer
+              le rappel (#194) et d'installer l'app (#167, téléphone seulement,
+              rien une fois installée). Sur iOS dans le navigateur, la carte
+              du rappel renvoie elle-même à l'installation. */}
+          <ReminderOffer
+            finishedDate={state.date}
+            installLink={
+              <InstallAppEntry
+                source="result_screen"
+                className="gap-1.5 px-2 py-1 text-xs text-on-surface-variant underline decoration-outline-variant/40 underline-offset-2 hover:text-on-surface [&_svg]:size-3.5"
+              >
+                <Smartphone aria-hidden="true" />
+                {t("install.resultEntry")}
+              </InstallAppEntry>
+            }
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );

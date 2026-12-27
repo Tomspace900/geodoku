@@ -1,16 +1,11 @@
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router";
+import { useEffect, useRef } from "react";
 import { useAnalytics } from "@/app/analytics";
 import { Button } from "@/components/ui/button";
 import { translate } from "@/i18n";
 import { useLocale } from "@/i18n/LocaleContext";
-import {
-  countryLocaleFromCookie,
-  type LocaleSuggestion,
-  suggestedLocale,
-} from "@/i18n/localePath";
 import type { TKey } from "@/i18n/types";
+import { useLocaleSuggestion } from "@/i18n/useLocaleSuggestion";
 
 /**
  * Suggestion d'une autre langue (#140), sur le modèle du toast de source des
@@ -28,26 +23,12 @@ import type { TKey } from "@/i18n/types";
  */
 export function LocaleSuggestionToast() {
   const analytics = useAnalytics();
-  const { pathname } = useLocation();
-  const { locale, storedLocale, setLocale } = useLocale();
-  const [suggestion, setSuggestion] = useState<LocaleSuggestion | null>(null);
+  const { locale, setLocale } = useLocale();
+  const suggestion = useLocaleSuggestion();
   const reportedRef = useRef(false);
 
-  // Évalué après le montage : le pré-rendu ne connaît ni le navigateur ni la
-  // langue mémorisée.
   useEffect(() => {
-    setSuggestion(
-      suggestedLocale({
-        pathname,
-        storedLocale,
-        countryLocale: countryLocaleFromCookie(document.cookie),
-        languages: navigator.languages ?? [],
-      }),
-    );
-  }, [pathname, storedLocale]);
-
-  useEffect(() => {
-    if (suggestion === null || reportedRef.current) return;
+    if (!suggestion || reportedRef.current) return;
     reportedRef.current = true;
     analytics.capture("locale_suggestion_shown", {
       from: locale,
@@ -56,7 +37,7 @@ export function LocaleSuggestionToast() {
     });
   }, [suggestion, locale, analytics]);
 
-  if (suggestion === null) return null;
+  if (!suggestion) return null;
   const { locale: target, basis } = suggestion;
   const text = (key: TKey) => translate(target, key);
 

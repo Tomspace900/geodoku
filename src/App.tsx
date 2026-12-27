@@ -16,6 +16,7 @@ import {
   preferredLocale,
   stripLocale,
 } from "@/i18n/localePath";
+import { IS_DEVELOP } from "@/lib/appVersion";
 
 const AdminPage = lazy(() =>
   import("@/features/admin/AdminPage").then((module) => ({
@@ -120,7 +121,8 @@ function AppRoutes() {
   // Le titre suit la page et la langue en navigation interne ; le pré-rendu
   // le pose déjà dans le HTML servi (#140).
   useEffect(() => {
-    document.title = pageMeta(normalizedPath).title;
+    const { title } = pageMeta(normalizedPath);
+    document.title = IS_DEVELOP ? `[dev] ${title}` : title;
   }, [normalizedPath]);
 
   if (normalizedPath !== location.pathname) {

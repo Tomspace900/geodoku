@@ -124,6 +124,11 @@ export const fr = {
     dataReportWhy:
       "Ton texte, la case visée et la langue, sans aucun identifiant",
     dataReportRetention: "1 an après traitement, 3 ans au plus",
+    dataReminderName: "Rappel quotidien (facultatif)",
+    dataReminderWhere: "Serveur (Irlande, UE)",
+    dataReminderWhy:
+      "Adresse de notification fournie par Apple, Google, Mozilla ou Microsoft, heure et fuseau, langue, dernière partie finie",
+    dataReminderRetention: "Jusqu'à la coupure",
     dataUsageName: "Mesure d'usage",
     dataUsageWhere: "Serveur (UE) + ID local",
     dataUsageWhy: "Comprendre le parcours (sans e-mail ni nom)",
@@ -161,7 +166,13 @@ export const fr = {
       statsCta: "Voir mes stats",
       accountCta: "Créer un compte",
     },
+    install: {
+      title: "Geodoku s'installe sur ton téléphone",
+    },
     entries: {
+      appTitle: "Geodoku sur ton écran d'accueil",
+      appBody:
+        "Plusieurs d'entre vous voulaient une vraie app, c'est fait\u00A0! Installe Geodoku sur ton téléphone depuis le lien en bas de page et hop, plus besoin d'ouvrir ton navigateur. Tu peux aussi programmer un rappel quotidien pour ne plus rater la grille du jour.",
       reportTitle: "Signaler une erreur et un mois d'entraînement",
       reportBody:
         "Un doute sur une réponse\u00A0? Une petite mise à jour qui te permet maintenant de signaler une erreur depuis une case de la grille solution, en cliquant sur le petit drapeau. Ou bien un bug global directement depuis le bas de page. J'ai aussi ouvert l'entraînement aux 30 derniers jours, contre 7 avant.",
@@ -293,7 +304,7 @@ export const fr = {
       "Elle se bloque\u00A0: tous ses pays possibles sont déjà placés ailleurs. La partie s'arrête quand tes vies tombent à zéro ou qu'aucune case ne peut plus être remplie.",
     faqAppQ: "Faut-il installer une application\u00A0?",
     faqAppA:
-      "Non. Geodoku se joue dans le navigateur, sur téléphone comme sur ordinateur.",
+      "Non. Geodoku se joue dans le navigateur, sur téléphone comme sur ordinateur. Sur téléphone, tu peux aussi l'ajouter à ton écran d'accueil pour l'ouvrir comme une app («\u00A0Installer l'app\u00A0», en bas de page).",
     faqSourcesQ: "D'où viennent les réponses\u00A0?",
     faqSourcesA:
       "De sources publiques datées, comme REST Countries, le CIA World Factbook, la Banque mondiale, la FAO ou Wikidata. Pendant la partie, touche une contrainte pour voir les siennes.",
@@ -528,6 +539,60 @@ export const fr = {
     deleteCodeSubtitle: "Code de suppression",
     deleteFailed: "La suppression n'a pas abouti. Réessaie.",
     genericError: "Ça n'a pas marché. Réessaie dans un instant.",
+  },
+  install: {
+    footerEntry: "Installer l'app",
+    welcomeTitle: "Bienvenue dans l'app",
+    welcomeBody: "Chaque jour, elle te prévient quand ta grille est prête.",
+    accountTitle: "Déjà un compte\u00A0?",
+    accountBody: "Connecte-toi pour retrouver tes parties et tes stats.",
+    accountSignIn: "Me connecter",
+    resultEntry: "Ajouter Geodoku à ton écran d'accueil",
+    title: "Installer Geodoku",
+    subtitle: "Une icône sur ton écran d'accueil, la grille du jour en un tap.",
+    browserMenuTitle: "Ouvre le menu du navigateur",
+    iosMenuBody: "Souvent l'icône «\u00A0≡\u00A0» ou «\u00A0⋮\u00A0».",
+    iosShareTitle: "Choisis «\u00A0Partager\u00A0»",
+    iosShareBody: "Le bouton est parfois visible sans ouvrir le menu.",
+    iosAddTitle: "Choisis «\u00A0Sur l'écran d'accueil\u00A0»",
+    iosAddBody: "Il faut parfois faire défiler le menu.",
+    iosConfirmTitle: "Confirme",
+    confirmBody: "Geodoku s'ouvre ensuite depuis son icône, comme une app.",
+    androidMenuBody: "Souvent l'icône «\u00A0⋮\u00A0».",
+    androidInstallTitle: "Choisis «\u00A0Installer l'application\u00A0»",
+    androidInstallBody:
+      "Ou «\u00A0Ajouter à l'écran d'accueil\u00A0», selon le navigateur.",
+    androidConfirmTitle: "Confirme",
+    inAppTitle: "Ouvre d'abord la page dans ton navigateur",
+    inAppBody:
+      "Le navigateur intégré à cette app ne sait pas installer Geodoku. Ouvre son menu «\u00A0•••\u00A0», choisis «\u00A0Ouvrir dans le navigateur\u00A0», puis reviens ici.",
+  },
+  reminder: {
+    offerTitle: "Te rappeler la grille chaque jour\u00A0?",
+    offerBody: "Une notification par jour, jamais si tu as déjà joué.",
+    offerEnable: "Me le rappeler",
+    offerDismiss: "Pas maintenant",
+    offerInstall:
+      "Installe l'app sur ton écran d'accueil pour recevoir un rappel chaque jour.",
+    offerInstallCta: "Installer l'app",
+    enabled:
+      "C'est noté\u00A0: rappel demain vers {hour}. L'heure se change dans «\u00A0Mes stats\u00A0».",
+    denied:
+      "Notifications refusées. Tu peux les autoriser dans les réglages de ton navigateur.",
+    deniedInApp:
+      "Notifications refusées. Tu peux les autoriser dans les réglages de ton téléphone.",
+    failed: "Ça n'a pas marché. Réessaie dans un instant.",
+    settingsTitle: "Rappel quotidien",
+    settingsEnable: "Activer le rappel",
+    settingsDisable: "Couper le rappel",
+    settingsDenied:
+      "Les notifications sont bloquées pour Geodoku. Autorise-les dans les réglages de ton navigateur, puis reviens ici.",
+    settingsDeniedInApp:
+      "Les notifications sont bloquées pour Geodoku. Autorise-les dans les réglages de ton téléphone, puis reviens ici.",
+    settingsInstall:
+      "Sur iPhone, le rappel passe par l'app installée sur l'écran d'accueil.",
+    earlier: "Une heure plus tôt",
+    later: "Une heure plus tard",
   },
   report: {
     entryLink: "Signaler une erreur",

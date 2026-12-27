@@ -5,6 +5,7 @@ import { DisplayHeader } from "@/components/editorial/DisplayHeader";
 import { formatGridDateLabel } from "@/features/game/logic/gridDateLabel";
 import type { LivesState } from "@/features/game/types";
 import { useLocale, useT } from "@/i18n/LocaleContext";
+import { IS_DEVELOP } from "@/lib/appVersion";
 import { cn } from "@/lib/utils";
 import {
   ChangelogSpotlight,
@@ -24,7 +25,9 @@ export function Header({ lives, date, gridNumber, spotlight = null }: Props) {
   const t = useT();
 
   const dateLabel = formatGridDateLabel(date, locale);
-  const statsSpotlit = spotlight?.entry.announcement?.target === "stats";
+  const announcement = spotlight?.entry.announcement;
+  const statsSpotlit =
+    announcement?.kind === "spotlight" && announcement.target === "stats";
 
   const eyebrow = dateLabel ? (
     <>
@@ -41,7 +44,18 @@ export function Header({ lives, date, gridNumber, spotlight = null }: Props) {
         as="h1"
         size="md"
         leftIcon={<AppMark />}
-        title={t("ui.appName")}
+        title={
+          IS_DEVELOP ? (
+            <>
+              {t("ui.appName")}
+              <span className="ml-2 inline-block rounded-full bg-brand/10 px-2 py-1 align-middle font-sans text-[10px] font-semibold not-italic leading-none text-brand">
+                DEV
+              </span>
+            </>
+          ) : (
+            t("ui.appName")
+          )
+        }
         eyebrow={eyebrow}
         accentBar={eyebrow !== undefined}
       />

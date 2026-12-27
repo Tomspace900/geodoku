@@ -4,7 +4,8 @@ export type ChangelogKind = "major" | "minor";
 
 export type ChangelogSpotlightTarget = "stats";
 
-export type ChangelogAnnouncement = {
+/** Bulle accrochée à un bouton de la page, qu'elle met en avant. */
+type SpotlightAnnouncement = {
   kind: "spotlight";
   target: ChangelogSpotlightTarget;
   text: TKey;
@@ -17,6 +18,18 @@ export type ChangelogAnnouncement = {
   accountCtaLabel?: TKey;
 };
 
+/**
+ * Fenêtre qui propose d'installer l'app : téléphone et tablette, hors app déjà
+ * installée, et seulement à qui a déjà joué (rien n'est « nouveau » au premier
+ * passage, où la modale de résultat propose déjà l'installation).
+ */
+type InstallAnnouncement = {
+  kind: "install";
+  title: TKey;
+};
+
+export type ChangelogAnnouncement = SpotlightAnnouncement | InstallAnnouncement;
+
 export type ChangelogEntry = {
   id: string;
   /** SemVer X.Y.0 : les correctifs (patch) ne figurent pas dans /changelog. */
@@ -28,7 +41,7 @@ export type ChangelogEntry = {
   body: TKey;
   /** Sous-titre éditorial affiché à droite des versions majeures. */
   milestone?: TKey;
-  /** Annonce discrète en jeu (spotlight) pour les nouveautés marquantes. */
+  /** Annonce en jeu pour les nouveautés marquantes. */
   announcement?: ChangelogAnnouncement;
 };
 
@@ -38,6 +51,18 @@ export type ChangelogEntry = {
  * (X.Y.Z avec Z > 0) n'incrémentent que `package.json` et le tag git.
  */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  {
+    id: "app",
+    version: "3.2.0",
+    kind: "minor",
+    dateYmd: "2026-12-27",
+    title: "changelog.entries.appTitle",
+    body: "changelog.entries.appBody",
+    announcement: {
+      kind: "install",
+      title: "changelog.install.title",
+    },
+  },
   {
     id: "report",
     version: "3.1.0",

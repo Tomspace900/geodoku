@@ -10,10 +10,14 @@ import { useAccount } from "@/features/account/AccountContext";
 import { AccountDialog } from "@/features/account/components/AccountDialog";
 import { AccountDrawer } from "@/features/account/components/AccountDrawer";
 import { forgetGoogleSignIn } from "@/features/account/logic/googleSignIn";
-import { wantsAccountDialog } from "@/features/account/logic/openAccount";
+import {
+  type OpenAccountSource,
+  openAccountSource,
+} from "@/features/account/logic/openAccount";
 import { isDailyGameFinished } from "@/features/archive/logic/dailyGate";
 import { loadHistory } from "@/features/game/logic/history";
 import { loadPersistedGame } from "@/features/game/logic/persistence";
+import { ReminderSettings } from "@/features/reminder/components/ReminderSettings";
 import { useLocale } from "@/i18n/LocaleContext";
 import { api } from "../../../convex/_generated/api";
 import { AccountLine } from "./components/AccountLine";
@@ -77,12 +81,19 @@ function StatsBody({
     [data],
   );
 
-  if (data.status === "loading") return <StatsSkeleton />;
-  const stats = computeMyStats(data.results);
+  const stats = data.status === "ready" ? computeMyStats(data.results) : null;
+
+  if (data.status === "loading" || !stats) return <StatsSkeleton />;
+  // Présent même sans partie finie : l'app installée propose le rappel dès sa
+  // première ouverture, il doit pouvoir se régler et se couper aussitôt.
+  const reminderSettings = (
+    <ReminderSettings finishedDate={replayAllowed ? data.today : null} />
+  );
   if (stats.played === 0) {
     return (
       <div className="flex flex-col gap-8">
         <EmptyStats />
+        {reminderSettings}
         {footer}
       </div>
     );
@@ -126,6 +137,7 @@ function StatsBody({
           <ThemeSummary themes={stats.themes} onOpen={openThemes} />
         </div>
       </div>
+      {reminderSettings}
       {footer}
       <DayDrawer
         open={selectedDay !== null}
@@ -188,20 +200,21 @@ export function StatsPage() {
     );
   }, [params, setParams]);
 
-  const openAccount = (source: "title_link" | "invite_card" | "spotlight") => {
+  const openAccount = (
+    source: "title_link" | "invite_card" | OpenAccountSource,
+  ) => {
     analytics.capture("account_dialog_opened", { source });
     setDialogOpen(true);
   };
 
-  // « Créer un compte » de l'annonce en jeu : la fenêtre s'ouvre à l'arrivée,
+  // Demandée depuis une annonce ou la bienvenue de l'app : la fenêtre s'ouvre à l'arrivée,
   // une fois sûr que le joueur n'a pas de compte. L'état est effacé aussitôt,
   // pour qu'un retour sur la page ne la rouvre pas.
   // biome-ignore lint/correctness/useExhaustiveDependencies: openAccount change à chaque rendu
   useEffect(() => {
-    if (!wantsAccountDialog(location.state) || account.status === "loading") {
-      return;
-    }
-    if (account.status === "anonymous") openAccount("spotlight");
+    const source = openAccountSource(location.state);
+    if (source === null || account.status === "loading") return;
+    if (account.status === "anonymous") openAccount(source);
     navigate(`${location.pathname}${location.search}`, {
       replace: true,
       state: null,

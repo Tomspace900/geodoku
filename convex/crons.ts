@@ -62,4 +62,13 @@ crons.cron(
 // handled, and three years after being sent at most (#127).
 crons.cron("purge reports", "30 4 * * 1", internal.reports.purgeReports, {});
 
+// Every 15 minutes — daily reminders due now (#194). Local hours land on :00,
+// :30 or :45 UTC depending on the time zone.
+crons.cron(
+  "send daily reminders",
+  "*/15 * * * *",
+  internal.pushSend.sendDueReminders,
+  {},
+);
+
 export default crons;

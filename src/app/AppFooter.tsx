@@ -1,8 +1,15 @@
-import { Coffee, Flag, Globe, MessageSquareText } from "lucide-react";
+import {
+  Coffee,
+  Flag,
+  Globe,
+  MessageSquareText,
+  Smartphone,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useAnalytics, useFeatureFlagEnabled } from "@/app/analytics";
 import { KOFI_URL } from "@/app/links";
+import { InstallAppEntry } from "@/features/install/components/InstallAppEntry";
 import { GeneralReportEntry } from "@/features/reports/components/GeneralReportEntry";
 import { LocaleSwitcher } from "@/i18n/components/LocaleSwitcher";
 import { useLocale, useT } from "@/i18n/LocaleContext";
@@ -124,6 +131,20 @@ export default function AppFooter({ className }: { className?: string }) {
         {t("footer.survey")}
       </a>
     ) : null;
+  // Sur téléphone seulement, hors app déjà installée (#167) : rien sinon.
+  const install = (
+    <InstallAppEntry
+      key="install"
+      source="footer"
+      className={cn(
+        "inline-flex gap-1 text-[10px] text-on-surface-variant sm:text-xs [&_svg]:size-3 sm:[&_svg]:size-3.5",
+        LINK_CLASS,
+      )}
+    >
+      <Smartphone aria-hidden="true" />
+      {t("install.footerEntry")}
+    </InstallAppEntry>
+  );
   const pages = [about, changelog, privacy, ...(survey ? [survey] : [])];
   const report = (
     <GeneralReportEntry
@@ -150,10 +171,11 @@ export default function AppFooter({ className }: { className?: string }) {
   const copyright = (
     <span key="copyright">{t("footer.copyright", { year })}</span>
   );
-  // Le mot doux et le café d'abord, les pages, puis la ligne utilitaire :
+  // Le mot doux, le café et l'app (#167, téléphone seulement) d'abord, les
+  // pages, puis la ligne utilitaire :
   // © , « ⚑ Signaler » (#127) et la langue (tranché sur maquettes).
   const rows: ReactNode[][] = [
-    [credit, support],
+    [credit, support, install],
     pages,
     [copyright, report, language],
   ];

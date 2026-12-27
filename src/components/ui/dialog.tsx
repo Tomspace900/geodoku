@@ -31,7 +31,8 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 type DialogContentProps = React.ComponentPropsWithoutRef<
   typeof DialogPrimitive.Content
 > & {
-  closeLabel: string
+  /** `null` : pas de croix, la fenêtre se ferme par ses boutons. */
+  closeLabel: string | null
   placement?: "center" | "bottom-sheet"
 }
 
@@ -101,10 +102,10 @@ const DialogContent = React.forwardRef<
           }}
         >
           {children}
-          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1.5 text-on-surface-variant ring-offset-surface-lowest transition-colors hover:bg-surface-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/20 focus-visible:ring-offset-2 disabled:pointer-events-none">
+          {closeLabel !== null && <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1.5 text-on-surface-variant ring-offset-surface-lowest transition-colors hover:bg-surface-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-surface/20 focus-visible:ring-offset-2 disabled:pointer-events-none">
             <X className="h-4 w-4" />
             <span className="sr-only">{closeLabel}</span>
-          </DialogPrimitive.Close>
+          </DialogPrimitive.Close>}
         </DialogPrimitive.Content>
       </DialogPortal>
     )

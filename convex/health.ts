@@ -25,15 +25,38 @@ function hourKey(timestamp: number): string {
  * exception annulerait ce compteur avec le reste.
  */
 export async function recordRateLimited(ctx: MutationCtx): Promise<void> {
+  await addHealthCounts(ctx, { rateLimited: 1 });
+}
+
+type HealthCounts = {
+  rateLimited?: number;
+  remindersSent?: number;
+  remindersFailed?: number;
+  subscriptionsExpired?: number;
+};
+
+/** Ajoute aux compteurs de l'heure UTC courante. */
+export async function addHealthCounts(
+  ctx: MutationCtx,
+  counts: HealthCounts,
+): Promise<void> {
   const hour = hourKey(Date.now());
   const counter = await ctx.db
     .query("healthCounters")
     .withIndex("by_hour", (q) => q.eq("hour", hour))
     .unique();
+  const add = (key: keyof HealthCounts) =>
+    (counter?.[key] ?? 0) + (counts[key] ?? 0);
+  const next = {
+    rateLimited: add("rateLimited"),
+    remindersSent: add("remindersSent"),
+    remindersFailed: add("remindersFailed"),
+    subscriptionsExpired: add("subscriptionsExpired"),
+  };
   if (counter) {
-    await ctx.db.patch(counter._id, { rateLimited: counter.rateLimited + 1 });
+    await ctx.db.patch(counter._id, next);
   } else {
-    await ctx.db.insert("healthCounters", { hour, rateLimited: 1 });
+    await ctx.db.insert("healthCounters", { hour, ...next });
   }
 }
 
@@ -42,12 +65,15 @@ const healthSampleValidator = v.object({
   gamesCreated: v.number(),
   rateLimited: v.number(),
   maxCountryIncrease: v.number(),
+  remindersSent: v.number(),
+  remindersFailed: v.number(),
+  subscriptionsExpired: v.number(),
 });
 
 /**
- * Chiffres de l'heure UTC écoulée : parties créées, refus du rate limiter, et
+ * Chiffres de l'heure UTC écoulée : parties créées, refus du rate limiter,
  * plus forte hausse d'un pays dans une case depuis le passage précédent (un
- * script qui gonfle un pays se voit là). Aucun identifiant. Garde au passage
+ * script qui gonfle un pays se voit là), et rappels (#194). Aucun identifiant. Garde au passage
  * la répartition du jour pour la comparaison suivante.
  */
 export const takeHealthSample = internalMutation({
@@ -115,6 +141,9 @@ export const takeHealthSample = internalMutation({
       gamesCreated: created.filter((game) => game.origin === "live").length,
       rateLimited: counter?.rateLimited ?? 0,
       maxCountryIncrease,
+      remindersSent: counter?.remindersSent ?? 0,
+      remindersFailed: counter?.remindersFailed ?? 0,
+      subscriptionsExpired: counter?.subscriptionsExpired ?? 0,
     };
   },
 });
@@ -151,6 +180,9 @@ export const reportHourlyHealth = internalAction({
           games_created: sample.gamesCreated,
           rate_limited: sample.rateLimited,
           max_country_increase: sample.maxCountryIncrease,
+          reminders_sent: sample.remindersSent,
+          reminders_failed: sample.remindersFailed,
+          subscriptions_expired: sample.subscriptionsExpired,
         },
       }),
     });
