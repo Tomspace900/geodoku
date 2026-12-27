@@ -74,7 +74,8 @@ export function localDateAt(instant: number, timeZone: string): string {
 
 /**
  * UTC instant of a local wall time. Two passes on the offset cover DST
- * changes; a wall time skipped by a spring-forward lands an hour later.
+ * changes; a wall time skipped by a spring-forward lands an hour away, earlier
+ * or later depending on the zone.
  */
 function instantOf(wall: WallTime, timeZone: string): number {
   const naive = Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour);
@@ -92,20 +93,26 @@ export function nextReminderAt(
   hour: number,
 ): number {
   const today = wallTime(now, timeZone);
-  const candidate = instantOf({ ...today, hour }, timeZone);
-  if (candidate > now) return candidate;
-  // Calendar day after, not now + 24 h: around a DST change, 24 h later can
-  // already be the day after tomorrow, locally.
-  const next = new Date(Date.UTC(today.year, today.month - 1, today.day + 1));
-  return instantOf(
-    {
-      year: next.getUTCFullYear(),
-      month: next.getUTCMonth() + 1,
-      day: next.getUTCDate(),
-      hour,
-    },
-    timeZone,
+  // Calendar days, not now + 24 h: around a DST change, 24 h later can already be
+  // the day after tomorrow, locally. Two days ahead at most: tomorrow's hour can
+  // be skipped by that change and land on an instant already past (Havana, 0:00).
+  for (let ahead = 0; ahead <= 1; ahead++) {
+    const candidate = instantOf(dayAhead(today, ahead, hour), timeZone);
+    if (candidate > now) return candidate;
+  }
+  return instantOf(dayAhead(today, 2, hour), timeZone);
+}
+
+function dayAhead(today: WallTime, days: number, hour: number): WallTime {
+  const date = new Date(
+    Date.UTC(today.year, today.month - 1, today.day + days),
   );
+  return {
+    year: date.getUTCFullYear(),
+    month: date.getUTCMonth() + 1,
+    day: date.getUTCDate(),
+    hour,
+  };
 }
 
 /** Midi, heure locale du joueur : l'heure du rappel tant qu'il ne la change pas. */

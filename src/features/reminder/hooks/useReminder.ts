@@ -10,6 +10,7 @@ import { DEFAULT_REMINDER_HOUR } from "../logic/reminderSchedule";
 import {
   forgetReminderPrompted,
   loadReminder,
+  markReminderPrompted,
   type StoredReminder,
 } from "../logic/reminderStorage";
 import {
@@ -101,9 +102,10 @@ export function useReminder(source: ReminderSource) {
   // permission ; des notifications coupées dans les réglages aussi. Un
   // rappel que l'appareil ne recevrait plus est alors oublié (serveur
   // compris), et la proposition de l'app installée peut revenir.
-  // Même chose quand le serveur a supprimé l'abonnement (refusé par le
-  // service de push) : on le lui demande dès l'ouverture, sans quoi l'écran annonçait un
-  // rappel qui ne partait plus. Hors ligne, on garde ce que dit l'appareil.
+  // Même chose quand le serveur a supprimé l'abonnement (refusé par le service
+  // de push) : on le lui demande dès l'ouverture, sans quoi l'écran annoncerait
+  // un rappel qui ne part plus. Vérification impossible (réseau, code non
+  // chargé) ou hors ligne : on ne conclut rien, on garde ce que dit l'appareil.
   function checkDevice() {
     const availability = detectAvailability();
     const saved = loadReminder();
@@ -120,19 +122,22 @@ export function useReminder(source: ReminderSource) {
     };
     import("../pushClient")
       .then(({ hasPushSubscription }) => hasPushSubscription(saved.endpoint))
-      .catch(() => false)
+      .catch(() => null)
       .then((alive) => {
-        if (!alive) {
+        if (alive === false) {
           forget();
           void unsubscribe({ endpoint: saved.endpoint }).catch(() => {});
           return;
         }
-        patchReminderState({ stored: loadReminder() });
+        // Relu : l'heure a pu changer pendant la vérification.
+        const current = loadReminder();
+        patchReminderState({ stored: current });
+        if (alive === null || current?.endpoint !== saved.endpoint) return;
         void update({
-          endpoint: saved.endpoint,
+          endpoint: current.endpoint,
           locale,
           timeZone: localTimeZone(),
-          hour: saved.hour,
+          hour: current.hour,
         })
           .then((known) => {
             if (!known) forget();
@@ -142,8 +147,9 @@ export function useReminder(source: ReminderSource) {
   }
 
   // Au retour dans l'app aussi : le joueur revient peut-être des réglages du
-  // téléphone, où il a autorisé ou coupé les notifications.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: une fois, au montage
+  // téléphone, où il a autorisé ou coupé les notifications. Et quand il change
+  // de langue, pour que le rappel suive.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: au montage et au changement de langue
   useEffect(() => {
     checkDevice();
     const onVisible = () => {
@@ -151,7 +157,7 @@ export function useReminder(source: ReminderSource) {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, []);
+  }, [locale]);
 
   /**
    * Le tap : la permission se demande en premier, sans rien attendre avant,
@@ -185,6 +191,9 @@ export function useReminder(source: ReminderSource) {
         markedDate: finishedDate,
       };
       storeReminder(next);
+      // Activé, d'où que ce soit : la bienvenue de l'app n'a plus à le proposer,
+      // même s'il est coupé ensuite.
+      markReminderPrompted();
       analytics.capture("reminder_enabled", { source, hour });
       return "enabled";
     } catch {
@@ -216,6 +225,9 @@ export function useReminder(source: ReminderSource) {
   async function disable(): Promise<void> {
     if (!stored) return;
     storeReminder(null);
+    // Une réactivation attend la fin : le désabonnement du navigateur, encore en
+    // cours, emporterait le nouvel abonnement.
+    patchReminderState({ busy: true });
     analytics.capture("reminder_disabled", { source });
     await Promise.allSettled([
       unsubscribe({ endpoint: stored.endpoint }),
@@ -223,6 +235,7 @@ export function useReminder(source: ReminderSource) {
         unsubscribeFromPush(),
       ),
     ]);
+    patchReminderState({ busy: false });
   }
 
   return {

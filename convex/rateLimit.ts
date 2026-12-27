@@ -21,9 +21,9 @@ import { components } from "./_generated/api";
  *   par jour en tout. Chaque signalement accepté part par e-mail : le plafond
  *   global garde au quota Mailjet de quoi envoyer les 100 codes du jour.
  *
- * - Rappel quotidien (#194) : 3 abonnements d'affilée puis 5 par jour et par
- *   `clientId`. Un joueur s'abonne une fois par appareil ; la marge couvre un
- *   abonnement renouvelé par le navigateur.
+ * - Rappel quotidien (#194) : 20 abonnements d'affilée puis 50 par jour et par
+ *   `clientId`, et 5 000 par jour en tout, contre un script qui changerait de
+ *   `clientId` à chaque appel pour remplir la table.
  *
  * Pas une barrière contre un attaquant qui change de clé à chaque appel, mais
  * de quoi arrêter un script naïf et plafonner la facture. La table du
@@ -66,4 +66,5 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     period: DAY,
     capacity: 20,
   },
+  reminderSubscribeGlobal: { kind: "fixed window", rate: 5000, period: DAY },
 });

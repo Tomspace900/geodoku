@@ -105,6 +105,7 @@ export function ReminderSettings({
             size="icon"
             aria-label={t("reminder.settingsDisable")}
             title={t("reminder.settingsDisable")}
+            disabled={reminder.busy}
             onClick={() => reminder.disable()}
           >
             <BellOff aria-hidden="true" />

@@ -93,6 +93,30 @@ describe("push.subscribe", () => {
     ).rejects.toThrow("Invalid endpoint");
   });
 
+  it("refuse un port inattendu sur l'hôte d'un service de push", async () => {
+    const backend = createBackend();
+    await expect(
+      subscribe(backend, { endpoint: "https://fcm.googleapis.com:22/abc" }),
+    ).rejects.toThrow("Invalid endpoint");
+  });
+
+  it("refuse une clé qui n'a pas la bonne longueur", async () => {
+    const backend = createBackend();
+    await expect(
+      backend.mutation(api.push.subscribe, {
+        clientId: "client-0001",
+        endpoint: ENDPOINT,
+        ...KEYS,
+        auth: "trop-court-pour-etre-1",
+        p256dh: KEYS.p256dh.slice(0, 40),
+        locale: "fr",
+        timeZone: "Europe/Paris",
+        hour: 14,
+        finishedDate: null,
+      }),
+    ).rejects.toThrow("Invalid key");
+  });
+
   it("met à jour l'abonnement existant au lieu d'en créer un second", async () => {
     const backend = createBackend();
     await subscribe(backend);
@@ -150,6 +174,22 @@ describe("push.claimDueReminders", () => {
     await backend.mutation(internal.push.claimDueReminders, {});
     const second = await backend.mutation(internal.push.claimDueReminders, {});
     expect(second.sends).toEqual([]);
+  });
+
+  it("n'envoie pas un rappel en retard de plus de deux heures", async () => {
+    const backend = createBackend();
+    await seedGrid(backend, todayUTC());
+    await subscribe(backend);
+    await backend.run(async (ctx) => {
+      const row = await ctx.db.query("pushSubscriptions").first();
+      const nextSendAt = Date.now() - 3 * 60 * 60 * 1000;
+      if (row) await ctx.db.patch(row._id, { nextSendAt });
+    });
+    const { sends } = await backend.mutation(
+      internal.push.claimDueReminders,
+      {},
+    );
+    expect(sends).toEqual([]);
   });
 
   it("garde la date locale prévue quand le cron passe après minuit", async () => {

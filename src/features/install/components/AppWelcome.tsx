@@ -18,6 +18,13 @@ import { currentDisplayMode } from "../hooks/useInstallHelp";
 import { isMobileDevice } from "../logic/installGuide";
 
 /**
+ * Une seule fois par ouverture de l'app, même si l'activation échoue : `ready`
+ * redevient vrai à chaque case refermée. Au niveau du module, pour survivre à un
+ * passage par « Mes stats ».
+ */
+let shownThisSession = false;
+
+/**
  * Bienvenue à la première ouverture de l'app installée (#194), une chose à la
  * fois. D'abord le rappel, annoncé en une phrase : « C'est parti » ouvre la
  * demande de notifications du système (le tap est le seul moment où iOS
@@ -44,7 +51,7 @@ export function AppWelcome({ ready }: { ready: boolean }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: analytics est stable
   useEffect(() => {
     // `off` : push disponible, clé VAPID chargée, aucun rappel réglé.
-    if (!ready || !accountKnown || kind !== "off") return;
+    if (!ready || !accountKnown || kind !== "off" || shownThisSession) return;
     const wanted = shouldPromptReminder({
       displayMode: currentDisplayMode(),
       mobile: isMobileDevice(navigator),
@@ -52,6 +59,7 @@ export function AppWelcome({ ready }: { ready: boolean }) {
       offerDismissed: isReminderOfferDismissed(),
     });
     if (!wanted) return;
+    shownThisSession = true;
     setStep("welcome");
     analytics.capture("reminder_offer_shown", {
       variant: "enable",

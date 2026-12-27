@@ -27,9 +27,10 @@ const reminderLocaleValidator = v.union(v.literal("fr"), v.literal("en"));
 const CLAIM_BATCH = 100;
 /** Un rappel en retard de plus de 2 h (cron arrêté) ne part pas : mauvaise heure. */
 const MAX_LATENESS_MS = 2 * 60 * 60 * 1000;
-const MAX_KEY_LENGTH = 200;
 const MAX_ENDPOINT_LENGTH = 1024;
-const KEY_PATTERN = /^[A-Za-z0-9_-]+=*$/;
+/** Longueurs exactes (65 et 16 octets) : une clé fausse échouerait chaque jour. */
+const P256DH_PATTERN = /^[A-Za-z0-9_-]{87}=?$/;
+const AUTH_PATTERN = /^[A-Za-z0-9_-]{22}(==)?$/;
 
 /**
  * Le serveur enverra une requête à cette adresse : seuls les services de push
@@ -54,18 +55,15 @@ function assertEndpoint(endpoint: string): void {
   }
   if (
     url.protocol !== "https:" ||
+    url.port !== "" ||
     !PUSH_HOSTS.some((host) => host.test(url.hostname))
   ) {
     throw new ConvexError("Invalid endpoint");
   }
 }
 
-function assertKey(key: string): void {
-  if (
-    key.length < 16 ||
-    key.length > MAX_KEY_LENGTH ||
-    !KEY_PATTERN.test(key)
-  ) {
+function assertKeys(p256dh: string, auth: string): void {
+  if (!P256DH_PATTERN.test(p256dh) || !AUTH_PATTERN.test(auth)) {
     throw new ConvexError("Invalid key");
   }
 }
@@ -111,8 +109,7 @@ export const subscribe = mutation({
   handler: async (ctx, args) => {
     assertClientId(args.clientId);
     assertEndpoint(args.endpoint);
-    assertKey(args.p256dh);
-    assertKey(args.auth);
+    assertKeys(args.p256dh, args.auth);
     assertSchedule(args.timeZone, args.hour);
     if (args.finishedDate !== null) assertCanonicalDate(args.finishedDate);
 
@@ -135,7 +132,10 @@ export const subscribe = mutation({
     const limit = await rateLimiter.limit(ctx, "reminderSubscribe", {
       key: args.clientId,
     });
-    if (!limit.ok) {
+    if (
+      !limit.ok ||
+      !(await rateLimiter.limit(ctx, "reminderSubscribeGlobal")).ok
+    ) {
       await recordRateLimited(ctx);
       return "rate_limited";
     }

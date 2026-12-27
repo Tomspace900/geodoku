@@ -84,10 +84,16 @@ function StatsBody({
   const stats = data.status === "ready" ? computeMyStats(data.results) : null;
 
   if (data.status === "loading" || !stats) return <StatsSkeleton />;
+  // Présent même sans partie finie : l'app installée propose le rappel dès sa
+  // première ouverture, il doit pouvoir se régler et se couper aussitôt.
+  const reminderSettings = (
+    <ReminderSettings finishedDate={replayAllowed ? data.today : null} />
+  );
   if (stats.played === 0) {
     return (
       <div className="flex flex-col gap-8">
         <EmptyStats />
+        {reminderSettings}
         {footer}
       </div>
     );
@@ -131,7 +137,7 @@ function StatsBody({
           <ThemeSummary themes={stats.themes} onOpen={openThemes} />
         </div>
       </div>
-      <ReminderSettings finishedDate={replayAllowed ? data.today : null} />
+      {reminderSettings}
       {footer}
       <DayDrawer
         open={selectedDay !== null}

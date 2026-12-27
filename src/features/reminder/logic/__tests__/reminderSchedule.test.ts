@@ -21,6 +21,23 @@ describe("nextReminderAt", () => {
     );
   });
 
+  it.each([
+    ["America/Havana", "2027-03-14T04:00:00Z"],
+    ["America/Santiago", "2027-09-05T03:00:00Z"],
+    ["Atlantic/Azores", "2027-03-28T00:00:00Z"],
+  ])(
+    "ne rend jamais un instant passé quand minuit est sauté (%s)",
+    (timeZone, start) => {
+      const quarters = Array.from(
+        { length: 12 },
+        (_, i) => at(start) + i * 900_000,
+      );
+      expect(
+        quarters.filter((now) => nextReminderAt(now, timeZone, 0) <= now),
+      ).toEqual([]);
+    },
+  );
+
   it("part demain quand c'est l'heure pile", () => {
     expect(nextReminderAt(at("2026-06-10T12:00:00Z"), "Europe/Paris", 14)).toBe(
       at("2026-06-11T12:00:00Z"),

@@ -78,12 +78,12 @@ export const STORAGE_KEYS = {
   googleSignIn: "geodoku:google-sign-in",
   /**
    * Rappel quotidien de cet appareil (#194) : adresse d'abonnement, heure et
-   * dernières thématiques calculées par « Mes stats ». localStorage.
+   * dernière grille finie signalée au serveur. localStorage.
    */
   reminder: "geodoku:reminder-v1",
   /**
-   * Demande automatique du rappel déjà faite dans l'app installée (#194) :
-   * une seule fois par appareil. localStorage.
+   * Bienvenue de l'app installée déjà vue, ou rappel déjà activé (#194) : elle
+   * ne se montre qu'une fois par appareil. localStorage.
    */
   reminderPrompted: "geodoku:reminder-prompted",
   /** Carte « Te rappeler la grille ? » écartée par « Pas maintenant ». localStorage. */

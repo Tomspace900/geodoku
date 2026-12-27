@@ -7,6 +7,8 @@ import { internalAction } from "./_generated/server";
 
 /** Un rappel non délivré en 6 h ne vaut plus rien : la journée a avancé. */
 const REMINDER_TTL_SECONDS = 6 * 60 * 60;
+/** Une connexion qui pend retiendrait tout le lot. */
+const SEND_TIMEOUT_MS = 10_000;
 /** Garde-fou d'un passage du cron : 20 lots de 100 au plus. */
 const MAX_BATCHES = 20;
 const GONE_STATUSES = new Set([404, 410]);
@@ -44,7 +46,11 @@ export const sendDueReminders = internalAction({
                 keys: { p256dh: send.p256dh, auth: send.auth },
               },
               send.payload,
-              { TTL: REMINDER_TTL_SECONDS, topic: "daily-reminder" },
+              {
+                TTL: REMINDER_TTL_SECONDS,
+                topic: "daily-reminder",
+                timeout: SEND_TIMEOUT_MS,
+              },
             );
             return { endpoint: send.endpoint, status: "sent" as const };
           } catch (error) {
