@@ -93,7 +93,7 @@ function HomeScreenPreview() {
   return (
     <div
       aria-hidden="true"
-      className="flex items-start justify-center gap-5 rounded-xl bg-surface-low px-4 pb-3 pt-5"
+      className="flex items-start justify-center gap-6 pt-2"
     >
       {neighbour}
       <span className="flex flex-col items-center gap-1.5">
