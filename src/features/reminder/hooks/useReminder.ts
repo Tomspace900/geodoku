@@ -24,6 +24,7 @@ import {
   type ReminderAvailability,
   reminderAvailability,
 } from "../logic/reminderSupport";
+import { trackHourChange } from "../logic/trackHourChange";
 
 export type ReminderSource = "result_screen" | "stats" | "first_open";
 
@@ -167,6 +168,9 @@ export function useReminder(source: ReminderSource) {
   async function enable(finishedDate: string | null): Promise<EnableOutcome> {
     if (!vapidKey) return "failed";
     patchReminderState({ busy: true });
+    // Où l'activation s'arrête, pour voir une panne que le joueur est seul à
+    // constater : le navigateur et son service de push, ou notre serveur.
+    let failedAt: "push_service" | "server" = "push_service";
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
@@ -177,6 +181,7 @@ export function useReminder(source: ReminderSource) {
       const { subscribeToPush } = await import("../pushClient");
       const keys = await subscribeToPush(vapidKey);
       const hour = DEFAULT_REMINDER_HOUR;
+      failedAt = "server";
       const result = await subscribe({
         clientId: getOrCreateClientId(),
         ...keys,
@@ -185,7 +190,10 @@ export function useReminder(source: ReminderSource) {
         hour,
         finishedDate,
       });
-      if (result !== "subscribed") return "failed";
+      if (result !== "subscribed") {
+        analytics.capture("reminder_enable_failed", { source, reason: result });
+        return "failed";
+      }
       const next: StoredReminder = {
         endpoint: keys.endpoint,
         hour,
@@ -198,6 +206,7 @@ export function useReminder(source: ReminderSource) {
       analytics.capture("reminder_enabled", { source, hour });
       return "enabled";
     } catch {
+      analytics.capture("reminder_enable_failed", { source, reason: failedAt });
       return "failed";
     } finally {
       patchReminderState({ busy: false });
@@ -208,6 +217,9 @@ export function useReminder(source: ReminderSource) {
     if (!stored) return;
     const next = { ...stored, hour };
     storeReminder(next);
+    trackHourChange(stored.hour, hour, (props) =>
+      analytics.capture("reminder_hour_changed", props),
+    );
     try {
       const alive = await update({
         endpoint: stored.endpoint,
