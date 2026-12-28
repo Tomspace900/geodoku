@@ -88,6 +88,11 @@ export const STORAGE_KEYS = {
   reminderPrompted: "geodoku:reminder-prompted",
   /** Carte « Te rappeler la grille ? » écartée par « Pas maintenant ». localStorage. */
   reminderOfferDismissed: "geodoku:reminder-offer-dismissed",
+  /**
+   * Question « Comment as-tu connu Geodoku ? » : jour où elle s'est affichée,
+   * fermée ou non, jamais la réponse. localStorage.
+   */
+  discovery: "geodoku:discovery-v1",
   /** Token admin — éphémère, sessionStorage. */
   adminToken: "geodoku:admin-token",
   /** Horodatage du dernier rechargement sur chunk périmé. sessionStorage. */

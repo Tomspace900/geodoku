@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DiscoveryQuestion } from "@/features/game/components/DiscoveryQuestion";
 import { SurveyCta } from "@/features/game/components/SurveyCta";
 import {
   betterThanPercent,
@@ -16,6 +17,10 @@ import {
   emptyCohort,
   isThinCohort,
 } from "@/features/game/logic/cohort";
+import {
+  discoveryPlan,
+  loadDiscovery,
+} from "@/features/game/logic/discoveryQuestion";
 import { isOutOfLives } from "@/features/game/logic/lives";
 import {
   type ResultOutcome,
@@ -34,6 +39,7 @@ import type { CellGuessDistribution, GameState } from "@/features/game/types";
 import { InstallAppEntry } from "@/features/install/components/InstallAppEntry";
 import { ReminderOffer } from "@/features/reminder/components/ReminderOffer";
 import { useLocale, useT } from "@/i18n/LocaleContext";
+import { todayUTC } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ResultSlides } from "./ResultSlides";
 import { ScoreDisplay } from "./ScoreDisplay";
@@ -73,6 +79,10 @@ export function ResultScreen({
   const score = computeScore(scoreBreakdown);
   const scoreReady = scoreBreakdown.shares !== null;
   const isWon = state.status === "won";
+  // Figé à l'ouverture : la réponse donnée laisse son merci à l'écran.
+  const [discovery] = useState(() =>
+    discoveryPlan(loadDiscovery(), todayUTC()),
+  );
   const [titleRoll] = useState(Math.random);
   const [titleTotal, setTitleTotal] = useState<number | null>(
     () => score.total,
@@ -173,6 +183,16 @@ export function ResultScreen({
     };
   }, []);
 
+  const installLink = (
+    <InstallAppEntry
+      source="result_screen"
+      className="gap-1.5 px-2 py-1 text-xs text-on-surface-variant underline decoration-outline-variant/40 underline-offset-2 hover:text-on-surface [&_svg]:size-3.5"
+    >
+      <Smartphone aria-hidden="true" />
+      {t("install.resultEntry")}
+    </InstallAppEntry>
+  );
+
   return (
     <Dialog
       open
@@ -244,6 +264,9 @@ export function ResultScreen({
         />
 
         <div className="flex flex-col gap-3">
+          {/* Au-dessus des boutons : « Voir les réponses » quitte la modale. */}
+          {discovery.ask && <DiscoveryQuestion />}
+
           {/* Plus de note de difficulté (#70) : le taux de victoire et les
               erreurs par case la disent mieux. Les réponses, puis le partage. */}
           <Button
@@ -271,7 +294,7 @@ export function ResultScreen({
                   : t("ui.share")}
           </Button>
 
-          <SurveyCta source="result_screen" />
+          {!discovery.shownToday && <SurveyCta source="result_screen" />}
         </div>
 
         {/* Pas de renvoi vers l'archive ici : la modale sert le résultat du jour
@@ -284,19 +307,16 @@ export function ResultScreen({
           {/* Le joueur vient de finir et pense à demain : le moment de proposer
               le rappel (#194) et d'installer l'app (#167, téléphone seulement,
               rien une fois installée). Sur iOS dans le navigateur, la carte
-              du rappel renvoie elle-même à l'installation. */}
-          <ReminderOffer
-            finishedDate={state.date}
-            installLink={
-              <InstallAppEntry
-                source="result_screen"
-                className="gap-1.5 px-2 py-1 text-xs text-on-surface-variant underline decoration-outline-variant/40 underline-offset-2 hover:text-on-surface [&_svg]:size-3.5"
-              >
-                <Smartphone aria-hidden="true" />
-                {t("install.resultEntry")}
-              </InstallAppEntry>
-            }
-          />
+              du rappel renvoie elle-même à l'installation. Une seule demande
+              par jour : la carte attend le lendemain de la question. */}
+          {discovery.shownToday ? (
+            installLink
+          ) : (
+            <ReminderOffer
+              finishedDate={state.date}
+              installLink={installLink}
+            />
+          )}
         </div>
       </DialogContent>
     </Dialog>
